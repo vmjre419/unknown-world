@@ -469,7 +469,9 @@ header.front,main,footer.shopfoot{position:relative;z-index:1}
 header.front{background:transparent;border-top:4px solid var(--plum)}
 .im{display:inline-block;background:center/contain no-repeat;vertical-align:middle;flex:none}
 .logo{width:132px;margin:-14px 0 -6px -10px}
-.sign{display:flex;align-items:center;gap:12px}
+.sign{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;cursor:pointer}
+.sign:hover h1{color:var(--terra)}
+.mslides.pagesv{background:#2b2420;padding:0}.mslides.pagesv img{max-width:100%;max-height:100%;object-fit:contain;display:block;margin:auto}
 .btn.dark,.addbtn,.chip.on,.seg button.on,.seg2 button.on,.today .kinds button.on{background:var(--plum)!important;border-color:var(--plum)!important;color:#fbf3e8!important}
 .addbtn:hover{background:#6e4d45!important}
 .btn,.chip,.keybtn,.sbtn{border-radius:999px}
@@ -844,13 +846,53 @@ body.standalone .appbtn{display:none}
 .howto ol{margin:0;padding-left:18px;font-size:13.5px;line-height:1.7}
 @media (display-mode: standalone){ .bottomnav{bottom:calc(10px + env(safe-area-inset-bottom))} }
 .picked .ktags{margin-top:6px;font-size:12px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:4px;align-items:center}.picked .ktags .chip{font-size:12px;padding:1px 8px;cursor:pointer}
+.fview .loadingf{color:#f3e9da;text-align:center;line-height:1.6}.fview .loadingf small{display:block;opacity:.7;font-size:12px}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#f3e9da;animation:spin 1s linear infinite;margin-bottom:6px}@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- 책등 (제목 전부) ---------- */
+.spine{padding:12px 0 6px;gap:4px}
+.spine span{white-space:normal!important;text-overflow:clip!important;overflow:hidden;max-height:none!important;height:calc(100% - 46px);line-height:1.15;font-size:13px;letter-spacing:.02em;word-break:keep-all}
+.spine.multi span{font-size:12px;line-height:1.1}
+.spine small{font-size:9.5px;opacity:.85;max-height:56px;overflow:hidden;white-space:nowrap;flex:none}
+.spine em{font-style:normal;font-size:9px;opacity:.75;writing-mode:horizontal-tb;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:clip;padding:0 2px;border-top:1px solid rgba(255,255,255,.3);width:100%;text-align:center;padding-top:3px}
+/* ---------- 큰 표지 ---------- */
+.bk.big{width:calc(var(--w) + 8px);padding-bottom:6px}
+.bk.big .bk3d{position:relative;display:block;filter:drop-shadow(0 14px 12px rgba(50,30,10,.28))}
+.bk.big .bk3d::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;z-index:2;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.22) 45%,rgba(0,0,0,.08));border-radius:2px 0 0 2px}
+.bk.big .bk3d::after{content:"";position:absolute;right:-5px;top:3px;bottom:3px;width:5px;background:repeating-linear-gradient(90deg,#f7f1e6 0 1px,#ddd2bf 1px 2px);border-radius:0 2px 2px 0}
+.bk.big .t{font-family:var(--serif);font-weight:700;font-size:15px;color:#3a2a1c;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:12px;text-align:center;line-height:1.3}
+.bk.big .a{font-size:12.5px;color:#6e5a45;margin-top:3px;text-align:center}
+.cab2 .row.rcover{gap:30px;padding-top:28px;justify-content:flex-start}
+/* ---------- 모임 달력 ---------- */
+.panel.nextcal{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:26px;align-items:start}
+@media (max-width:860px){ .panel.nextcal{grid-template-columns:1fr} }
+.mcal{background:#fffaf1;border:1px solid var(--line);border-radius:14px;padding:14px 14px 10px;box-shadow:0 2px 0 #efe4d0}
+.mcal-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.mcal-head b{font-family:var(--serif);font-size:17px;color:var(--plum);flex:1;text-align:center}
+.mcal-head button{border:1px solid var(--line);background:#fff;border-radius:999px;width:30px;height:30px;cursor:pointer;color:var(--plum);font-size:17px;line-height:1}
+.mcal-head .tday{width:auto;padding:0 10px;font-size:12px}
+.mcal-w,.mcal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.mcal-w span{font-size:11.5px;color:var(--ink2);padding:2px 0}
+.mcal-w span:first-child{color:#b5523a}.mcal-w span:last-child{color:#4b6a8a}
+.mcal-g .c{border:0;background:transparent;min-height:44px;border-radius:9px;font-size:13px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:4px 1px 2px;font-family:var(--sans);position:relative}
+.mcal-g .c.sun{color:#b5523a}.mcal-g .c.sat{color:#4b6a8a}
+.mcal-g .c i{font-style:normal;font-size:9.5px;line-height:1.15;color:#fff;border-radius:4px;padding:1px 3px;margin-top:2px;max-width:100%;overflow:hidden;white-space:nowrap}
+.mcal-g .c.hasm{background:#f6e7d8;cursor:pointer}.mcal-g .c.hasm i{background:var(--terra)}
+.mcal-g .c.haso{background:#e6efe1;cursor:pointer}.mcal-g .c.haso i{background:var(--green)}
+.mcal-g .c.hasm.haso{background:linear-gradient(135deg,#f6e7d8 50%,#e6efe1 50%)}
+.mcal-g .c.future{box-shadow:inset 0 0 0 1.5px var(--terra)}
+.mcal-g .c.today{font-weight:700}.mcal-g .c.today::after{content:"";position:absolute;top:3px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--plum)}
+.mcal-g .c:hover:not(.empty){filter:brightness(.97)}
+.mcal-l{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--ink2)}
+.mcal-l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.mcal-l .dm{background:var(--terra)}.mcal-l .do{background:var(--green)}
+.mcal-l small{margin-left:auto}
 </style>
 </head>
 <body>
 <header class="front">
   <div class="topline"><span>PICTURE BOOKS FOR GROWN-UPS</span><span>함께 읽고, 천천히 나누는 곳 <button class="appbtn" onclick="installApp()">📲 앱으로 받기</button></span></div>
   <div class="signrow">
-    <div class="sign"><i class="im im-logo_book logo" role="img" aria-label="미지의 세계 로고"></i><div><h1 id="shopName">미지의 세계</h1><small>그림책이 머무는 곳, 다시 꿈꾸는 시간</small></div></div>
+    <a class="sign" href="#/" onclick="goHome(event)" title="첫 화면으로"><i class="im im-logo_book logo" role="img" aria-label="미지의 세계 로고"></i><div><h1 id="shopName">미지의 세계</h1><small>그림책이 머무는 곳, 다시 꿈꾸는 시간</small></div></a>
     <div class="spacer"></div>
     <button class="sbtn" onclick="openSearch()"><i class="im im-glasses"></i>찾아보기</button>
     <button class="keybtn" id="keyBtn" onclick="toggleKey()">🔒 책방 열쇠</button>
@@ -928,7 +970,7 @@ const IMGD={sh_post:[3,120],sh_top:[1400,285],sh_plank:[1100,45],sh_bot:[1400,78
 /* ============================================================
    앱스 스크립트 웹 앱 주소를 넣으세요 (비워 두면 미리보기 모드)
    ============================================================ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbyZ9h_sgHSS6fs6QYC-1bQcaadWNO8wqEXusc-sUSt2GP2fvD9n1hMVum1qzinKa5E/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwjFB5UAtQe46ZwJ7wBI3VPuD11SKUsaSYl8BK7VmftHSb3_Ylom9JmEF99zQH4U34/exec';
 // 책·모임은 노션에서 정리하고, 사이트에서는 보고 기록(책갈피·생각·질문·사진)만 남겨요. 사이트에서도 책을 올리게 하려면 false로.
 const BOOKS_IN_NOTION = false; // 누구나 사이트에서 책·발제를 넣을 수 있어요 (노션에 바로 들어가요)
 
@@ -982,8 +1024,14 @@ function coverHTML(b,w,obi){
     ${obi?`<div class="obi">${obi}</div>`:''}
   </div>`;
 }
-function spineSize(b){ const n=[...b.title].length; return { w: Math.min(44, 27 + (hash(b.title)%9) + (n>12?6:0)), h: 150 + (hash(b.author+b.title)%46) }; }
-function spineHTML(b){ const s=spineSize(b); return `<button class="spine" style="--c:${color(b.title)};width:${s.w}px;height:${s.h}px" onclick="openBook('${b.id}')" title="${esc(b.title)} · ${esc(b.introducer||'')}"><span>${esc(b.title)}</span><small>${esc(b.introducer||'')}</small></button>`; }
+function spineSize(b){
+  const n=[...String(b.title||'')].length, per=15, maxH=232;
+  const need=n*per+64, cols=Math.max(1,Math.ceil((n*per)/(maxH-64)));
+  const h=Math.max(150,Math.min(maxH,need))+(hash(b.author+b.title)%14);
+  return { w: Math.max(30, 16+cols*18) + (hash(b.title)%6), h, cols };
+}
+function spineHTML(b){ const s=spineSize(b), au=String(b.author||'').split(/\s*[·,]\s*/)[0], pub=String(b.publisher||'');
+  return `<button class="spine${s.cols>1?' multi':''}" style="--c:${color(b.title)};width:${s.w}px;height:${s.h}px" onclick="openBook('${b.id}')" title="${esc(b.title)}${au?' · '+esc(au):''}${pub?' · '+esc(pub):''}"><span>${esc(b.title)}</span>${au?`<small>${esc(au.slice(0,8))}</small>`:''}${pub?`<em>${esc(pub.slice(0,6))}</em>`:''}</button>`; }
 
 /* ---------- 데이터 ---------- */
 async function load(fresh){
@@ -1123,7 +1171,7 @@ function viewHome(){
     </div>
   </div>
 
-  <section class="panel">${nextCard()}</section>
+  <section class="panel nextcal"><div>${nextCard()}</div><div class="mcal" id="mcal">${meetCal()}</div></section>
 
   <section class="panel">
   <h2 class="sec"><i class="im im-vase"></i>이번 달의 평대 <small>${latest?esc(latest.title):'최근 들어온 책'}</small>${latest?`<small style="margin-left:auto"><a onclick="openMeeting('${latest.id}')" style="cursor:pointer">이 모임 영수증 보기 →</a></small>`:''}</h2>
@@ -1226,13 +1274,13 @@ function layoutShelf(){
     const lastG=gi===groups.length-1;
     let rows=[];
     const label=`<div class="label">${esc(g.title)} <small>${g.sub?esc(g.sub)+' · ':''}${g.books.length}권</small></div>`;
-    const spine=f.mode==='spine', bw=b=>spine?spineSize(b).w+2:112+22;
+    const CW=innerWidth<=640?104:158, spine=f.mode==='spine', bw=b=>spine?spineSize(b).w+2:CW+30;
     let cur=[], w=0;
     g.books.forEach(b=>{ const s=bw(b); if(w+s>inner && cur.length){ rows.push(cur); cur=[]; w=0; } cur.push(b); w+=s; });
     if(cur.length) rows.push(cur);
     if(lastG){ const lw=(rows[rows.length-1]||[]).reduce((n,b)=>n+bw(b),0); if(!rows.length||lw+decW>inner){
       rows.push([]); } }
-    const item=b=>spine?spineHTML(b):`<button class="bk" style="--w:112px" onclick="openBook('${b.id}')">${coverHTML(b,112)}<div class="t">${esc(b.title)}</div></button>`;
+    const item=b=>spine?spineHTML(b):`<button class="bk big" style="--w:${CW}px" onclick="openBook('${b.id}')"><span class="bk3d">${coverHTML(b,CW)}</span><div class="t">${esc(b.title)}</div><div class="a">${esc(String(b.author||'').split(/\s*[·,]\s*/)[0])}</div></button>`;
     const rowHTML=(r,ri)=>{ const last=ri===rows.length-1, deco=lastG&&last;
       return `<div class="row ${spine?'rspine':'rcover'} ${last?'last':''}">${deco?'<i class="dec l"></i>':''}${r.map(item).join('')}${deco?'<span class="fill"></span><i class="dec r"></i>':''}</div>`; };
     return `<div class="cab2"><div class="ctop ${gi===0?'':'thin'}"></div><div class="cmid">${label}${rows.map(rowHTML).join('')}</div><div class="cbot"></div></div>`;
@@ -1358,14 +1406,22 @@ function lightbox(mid,i){
 function embedOf(f){
   const u=String(f.url||'');
   if(f.slides) return {type:'mock'};
+  const ar=(S.auto||{})[u];
+  if(ar&&ar.frame) return {type:'frame', src:ar.frame};
+  if(ar&&ar.err) return {type:'link', err:ar.err};
   let m;
   if((m=u.match(/docs\.google\.com\/presentation\/d\/([\w-]+)/))) return {type:'frame', src:`https://docs.google.com/presentation/d/${m[1]}/embed?start=false&loop=false&delayms=60000`};
   if((m=u.match(/docs\.google\.com\/(document|spreadsheets)\/d\/([\w-]+)/))) return {type:'frame', src:`https://docs.google.com/${m[1]}/d/${m[2]}/preview`};
-  const id=driveId(u); if(id && /drive\.google\.com/.test(u)) return {type:'frame', src:`https://drive.google.com/file/d/${id}/preview`};
+  const id=driveId(u);
   if(/canva\.com\/design\//.test(u)) return {type:'frame', src:u.replace(/\/(edit|view)(\?.*)?$/,'/view')+(u.includes('?')?'&':'?')+'embed'};
   if((m=u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/))) return {type:'frame', src:`https://www.youtube.com/embed/${m[1]}`};
   if(/\.(png|jpe?g|gif|webp)(\?|$)/i.test(u)||/lh3\.googleusercontent/.test(u)) return {type:'img', src:u};
-  if(/\.pdf(\?|$)/i.test(u)) return {type:'frame', src:u};
+  // PPT·PDF·한글·워드 → 책방 안에서 열기 (PPT는 장 사진으로, PDF는 장마다 그려서, 나머지는 드라이브 보기)
+  const nm=f.name||'', isDoc=/\.(pptx?|key|pdf|docx?|xlsx?|hwpx?)(\?|$)/i.test(u)||/\.(pptx?|key|pdf|docx?|xlsx?|hwpx?)$/i.test(nm);
+  const notionFile=/amazonaws\.com|notion(usercontent|-static)?\.(so|com)/.test(u);
+  if(isDoc&&notionFile) return {type:'auto'}; // 노션 파일은 드라이브로 한 번 옮겨서 띄워요
+  if(id && /drive\.google\.com/.test(u)) return {type:'frame', src:`https://drive.google.com/file/d/${id}/preview`};
+  if(f.pages&&f.pages.length) return {type:'pages', pages:f.pages};
   return {type:'link'};
 }
 function fileViewer(files,key){
@@ -1376,9 +1432,15 @@ function fileViewer(files,key){
       ${p>0?`<button style="left:12px" onclick="S.fv['${k}']=${p-1};refreshViewer('${key}')">‹</button>`:''}
       ${p<f.slides.length-1?`<button style="right:12px" onclick="S.fv['${k}']=${p+1};refreshViewer('${key}')">›</button>`:''}
       <span class="pg">${p+1} / ${f.slides.length}</span></div>`; }
+  else if(e.type==='auto'){ stage=`<div class="nolink loadingf"><span class="spin"></span>노션 파일을 책방으로 옮기는 중이에요…<small>처음 한 번만 몇 초 걸려요. 다음부터는 바로 열려요.</small></div>`; setTimeout(()=>autoLoad(key,f),0); }
+  else if(e.type==='pages'){ const PG=e.pages, k=key+'_s', p=Math.min(S.fv[k]||0,PG.length-1), pg=PG[p], src=typeof pg==='string'&&(pg.startsWith('data:')||pg.startsWith('http'))?pg:`https://lh3.googleusercontent.com/d/${pg}=w1600`;
+    stage=`<div class="mslides pagesv"><img src="${esc(src)}" referrerpolicy="no-referrer" alt="">
+      ${p>0?`<button style="left:12px" onclick="S.fv['${k}']=${p-1};refreshViewer('${key}')">‹</button>`:''}
+      ${p<PG.length-1?`<button style="right:12px" onclick="S.fv['${k}']=${p+1};refreshViewer('${key}')">›</button>`:''}
+      <span class="pg">${p+1} / ${PG.length}</span></div>`; }
   else if(e.type==='frame') stage=`<iframe src="${esc(e.src)}" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>`;
   else if(e.type==='img') stage=`<img src="${esc(e.src)}" referrerpolicy="no-referrer" alt="">`;
-  else stage=`<div class="nolink">이 자료는 여기서 바로 볼 수 없어요<a class="btn small" style="background:#fff;color:var(--ink);text-decoration:none" href="${esc(f.url)}" target="_blank" rel="noopener">새 창에서 열기</a></div>`;
+  else stage=`<div class="nolink">${e.err?esc(e.err):'이 자료는 여기서 바로 볼 수 없어요'}<a class="btn small" style="background:#fff;color:var(--ink);text-decoration:none" href="${esc(f.url)}" target="_blank" rel="noopener">새 창에서 열기</a></div>`;
   return `<div class="fview" id="fv_${esc(key)}">
     ${files.length>1?`<div class="tabs2">${files.map((x,j)=>`<button class="${j===i?'on':''}" onclick="S.fv['${key}']=${j};refreshViewer('${key}')">${j+1}. ${esc(x.name||'자료')}</button>`).join('')}</div>`:''}
     <div class="stage">${stage}</div>
@@ -1386,6 +1448,18 @@ function fileViewer(files,key){
   </div>`;
 }
 const _fvFiles={};
+S.auto=S.auto||{}; const _autoBusy={};
+function b64Bytes(b){ const s=atob(b), a=new Uint8Array(s.length); for(let i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return a; }
+async function autoLoad(key,f){
+  const u=f.url; if(_autoBusy[u]) return; _autoBusy[u]=1;
+  try{
+    if(DEMO) throw new Error('미리보기 모드에서는 열 수 없어요. 책방을 연결하면 바로 열려요.');
+    const q='&url='+encodeURIComponent(u)+'&name='+encodeURIComponent(f.name||'자료')+'&pid='+encodeURIComponent(key.slice(2));
+    const r=await fetch(API_URL+'?action=open'+q); const j=await r.json(); if(!j.ok) throw new Error(j.error||'열지 못했어요');
+    S.auto[u]={frame:`https://drive.google.com/file/d/${j.id}/preview`, pages:j.pages||[]};
+  }catch(e){ S.auto[u]={err:e.message}; }
+  delete _autoBusy[u]; refreshViewer(key);
+}
 function refreshViewer(key){
   const el=document.getElementById('fv_'+key); if(!el) return;
   const files = key.startsWith('m_') ? meetById(key.slice(2)).files : bookById(key.slice(2)).files;
@@ -1662,6 +1736,25 @@ function nextCard(){
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><button class="btn small dark" onclick="todayMode('${m.id}')">🕯 오늘 모임 모드</button><button class="btn small ed-book" onclick="editMeeting('${m.id}')">주제 고치기</button>${m.url?`<a class="btn small admin-only" href="${esc(m.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">노션에서 고치기</a>`:''}</div></div></div>`;
 }
 
+/* ---------- 모임 달력 ---------- */
+function meetCal(){
+  const base=new Date(todayStr()+'T00:00:00'); S.calOff=S.calOff||0;
+  const d0=new Date(base.getFullYear(),base.getMonth()+S.calOff,1), y=d0.getFullYear(), mo=d0.getMonth();
+  const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const ev={}; const add=(date,o)=>{ const k=String(date||'').slice(0,10); if(k) (ev[k]=ev[k]||[]).push(o); };
+  D().meetings.forEach(m=>add(m.date,{t:'m',id:m.id,title:m.title}));
+  (D().outings||[]).forEach(o=>add(o.date,{t:'o',id:o.id,title:o.title}));
+  const first=d0.getDay(), days=new Date(y,mo+1,0).getDate(), today=todayStr();
+  let cells=''; for(let i=0;i<first;i++) cells+='<span class="c empty"></span>';
+  for(let dd=1;dd<=days;dd++){ const k=ymd(new Date(y,mo,dd)), es=ev[k]||[], wd=(first+dd-1)%7;
+    const tip=es.map(e=>(e.t==='m'?'🧾 ':'💌 ')+e.title).join('\n');
+    const go=es.length?(es[0].t==='m'?`openMeeting('${es[0].id}')`:`openOuting('${es[0].id}')`):'';
+    cells+=`<button type="button" class="c${k===today?' today':''}${es.some(e=>e.t==='m')?' hasm':''}${es.some(e=>e.t==='o')?' haso':''}${k>today&&es.length?' future':''}${wd===0?' sun':''}${wd===6?' sat':''}" ${go?`onclick="${go}" title="${esc(tip)}"`:'tabindex="-1"'}>${dd}${es.length?`<i>${esc(es[0].title.replace(/^\[[^\]]*\]\s*/,'').slice(0,6))}</i>`:''}</button>`; }
+  const n=Object.keys(ev).filter(k=>k.startsWith(`${y}-${String(mo+1).padStart(2,'0')}`)).length;
+  return `<div class="mcal-head"><button type="button" onclick="S.calOff--;$('#mcal').innerHTML=meetCal()" aria-label="지난달">‹</button><b>${y}년 ${mo+1}월</b><button type="button" onclick="S.calOff++;$('#mcal').innerHTML=meetCal()" aria-label="다음달">›</button>${S.calOff?`<button type="button" class="tday" onclick="S.calOff=0;$('#mcal').innerHTML=meetCal()">이번 달</button>`:''}</div>
+    <div class="mcal-w">${'일월화수목금토'.split('').map(x=>`<span>${x}</span>`).join('')}</div><div class="mcal-g">${cells}</div>
+    <div class="mcal-l"><span><i class="dm"></i>발제 모임</span><span><i class="do"></i>함께 다녀온 곳</span><small>${n?`이달 ${n}번 만나요`:'이달은 아직 약속이 없어요'}</small></div>`;
+}
 /* ---------- 고치기 · 숨기기 ---------- */
 function edBtn(m){ return m&&m.id?`<button class="ed" onclick="event.stopPropagation();editMarkUI('${m.id}')">고치기</button>`:''; }
 function editMarkUI(id){
@@ -2244,13 +2337,13 @@ function loadPdfJs(){
     s.onload=()=>{ window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; res(window.pdfjsLib); }; s.onerror=()=>{ _pdfjs=null; rej(new Error('PDF 도구를 불러오지 못했어요')); }; document.head.appendChild(s); });
   return _pdfjs;
 }
-async function pdfPages(file,max){
+async function pdfPages(file,max,q){
   try{
     const lib=await loadPdfJs(); const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;
     const out=[]; const n=Math.min(doc.numPages,max||15);
     for(let i=1;i<=n;i++){ const pg=await doc.getPage(i); const v=pg.getViewport({scale:1}); const sc=Math.min(2,1100/v.width); const vp=pg.getViewport({scale:sc});
       const c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height; await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
-      out.push({name:`${file.name.replace(/\.pdf$/i,'')}-${i}.jpg`, mime:'image/jpeg', data:c.toDataURL('image/jpeg',.82).split(',')[1], src:c.toDataURL('image/jpeg',.6)}); }
+      out.push({name:`${file.name.replace(/\.pdf$/i,'')}-${i}.jpg`, mime:'image/jpeg', data:c.toDataURL('image/jpeg',.82).split(',')[1], src:c.toDataURL('image/jpeg',q||.6)}); }
     return out;
   }catch(e){ return []; }
 }
@@ -2258,7 +2351,8 @@ async function pdfPages(file,max){
 function lessonSlides(b){
   const sl=[{t:'cover',b}];
   (b.files||[]).forEach(f=>{
-    if(f.pages&&f.pages.length) f.pages.forEach((p,i)=>sl.push({t:'img',src:typeof p==='string'&&p.startsWith('data:')?p:`https://lh3.googleusercontent.com/d/${p}=w2400`,cap:`${plain(f.name).replace(/^\[[^\]]+\]\s*/,'')} · ${i+1}쪽`}));
+    const ap=(S.auto&&S.auto[f.url]&&S.auto[f.url].pages)||[], PG=(f.pages&&f.pages.length)?f.pages:ap;
+    if(PG.length) PG.forEach((p,i)=>sl.push({t:'img',src:typeof p==='string'&&p.startsWith('data:')?p:`https://lh3.googleusercontent.com/d/${p}=w2400`,cap:`${plain(f.name).replace(/^\[[^\]]+\]\s*/,'')} · ${i+1}쪽`}));
     else if(f.slides) f.slides.forEach((s,i)=>sl.push({t:'mock',s,cap:`${f.name} · ${i+1}쪽`}));
     else if(f.url) sl.push({t:'frame',f,cap:f.name});
   });
@@ -2473,6 +2567,8 @@ function bookPick(i){
     ${dup?`<div class="dup">이미 서가에 있는 책이에요 · <a onclick="openBook('${dup.id}')">열어 보기</a></div>`:''}</div><button type="button" class="btn small" onclick="this.parentNode.classList.add('hidden');$('#sres2').innerHTML=''">다시 찾기</button>`;
 }
 
+/* ---------- 첫 화면으로 ---------- */
+function goHome(e){ if(e) e.preventDefault(); if(typeof closeModal==='function') try{ closeModal(); }catch(x){} if(location.hash&&location.hash!=='#/'&&location.hash!=='#') location.hash='#/'; else { S.view='home'; render(); } window.scrollTo({top:0,behavior:'smooth'}); }
 /* ---------- 맨 위로 ---------- */
 function toTop(){ window.scrollTo({top:0,behavior:'smooth'}); }
 addEventListener('scroll',()=>{ const b=document.getElementById('topbtn'); if(b) b.classList.toggle('show',scrollY>700); },{passive:true});
