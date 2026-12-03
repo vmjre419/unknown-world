@@ -886,6 +886,10 @@ body.standalone .appbtn{display:none}
 .mcal-l{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--ink2)}
 .mcal-l i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.mcal-l .dm{background:var(--terra)}.mcal-l .do{background:var(--green)}
 .mcal-l small{margin-left:auto}
+.spine{position:relative}
+.spine img.sp{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;border-radius:2px 2px 0 0;opacity:0;transition:opacity .3s}
+.spine.img.ok img.sp{opacity:1}.spine.img.ok>span,.spine.img.ok>small,.spine.img.ok>em,.spine.img.ok::before{visibility:hidden}
+.spine.img.ok{background:#ddd;box-shadow:inset -2px 0 3px rgba(0,0,0,.18),1px 0 0 rgba(0,0,0,.08)}
 </style>
 </head>
 <body>
@@ -895,7 +899,6 @@ body.standalone .appbtn{display:none}
     <a class="sign" href="#/" onclick="goHome(event)" title="첫 화면으로"><i class="im im-logo_book logo" role="img" aria-label="미지의 세계 로고"></i><div><h1 id="shopName">미지의 세계</h1><small>그림책이 머무는 곳, 다시 꿈꾸는 시간</small></div></a>
     <div class="spacer"></div>
     <button class="sbtn" onclick="openSearch()"><i class="im im-glasses"></i>찾아보기</button>
-    <button class="keybtn" id="keyBtn" onclick="toggleKey()">🔒 책방 열쇠</button>
     <button class="classbtn" onclick="openClass()">▶ 수업하기</button>
     <button class="addbtn" onclick="openForm(BOOKS_IN_NOTION?'mark':'book')">✎ 기록 남기기</button>
   </div>
@@ -970,7 +973,7 @@ const IMGD={sh_post:[3,120],sh_top:[1400,285],sh_plank:[1100,45],sh_bot:[1400,78
 /* ============================================================
    앱스 스크립트 웹 앱 주소를 넣으세요 (비워 두면 미리보기 모드)
    ============================================================ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbwjFB5UAtQe46ZwJ7wBI3VPuD11SKUsaSYl8BK7VmftHSb3_Ylom9JmEF99zQH4U34/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwAZahPYQr_R6yolkR8R5AxsGqpvjhQBbR_3dayg9fs73Bo5iM_vPWpZM0VDiSZHag/exec';
 // 책·모임은 노션에서 정리하고, 사이트에서는 보고 기록(책갈피·생각·질문·사진)만 남겨요. 사이트에서도 책을 올리게 하려면 false로.
 const BOOKS_IN_NOTION = false; // 누구나 사이트에서 책·발제를 넣을 수 있어요 (노션에 바로 들어가요)
 
@@ -978,7 +981,7 @@ const BOOKS_IN_NOTION = false; // 누구나 사이트에서 책·발제를 넣�
 const S = {
   data: null, view: 'home',
   f: { q: '', member: '', tag: '', sort: 'new', mode: 'spine', group: 'all', lesson: false },
-  pass: ssGet('mj_pass') || '', role: ssGet('mj_role') || '',
+  pass: 'open', role: 'admin', // 비밀번호 없이 누구나 기록해요
   markKind: '', markWho: '', todayIdx: 0, fv: {}
 };
 const DEMO = !API_URL;
@@ -1024,14 +1027,23 @@ function coverHTML(b,w,obi){
     ${obi?`<div class="obi">${obi}</div>`:''}
   </div>`;
 }
+// 실제 책등 그림: 알라딘 표지 주소(product/…/cover500/…_1.jpg)에서 같은 자리의 책등(spineflip) 그림을 찾아요. 없으면 그려서 보여 줘요.
+function spineImg(b){ if(b.spine) return b.spine; const m=String(b.cover||'').match(/^(https?:\/\/image\.aladin\.co\.kr\/product\/\d+\/\d+\/)cover\d*\/([^\/_]+)_\d+\.(?:jpg|png|gif)/i); return m?`${m[1]}spineflip/${m[2]}_d.jpg`:''; }
+const SPR=(()=>{ try{ return JSON.parse(localStorage.getItem('mj_spr')||'{}'); }catch(e){ return {}; } })();
+let _spT; function spineLoaded(el,id){ const r=el.naturalWidth/el.naturalHeight; if(!(r>0.02&&r<0.6)){ spineFail(el,id); return; }
+  const had=SPR[id]; SPR[id]=+r.toFixed(4); el.parentNode.classList.add('ok');
+  if(!had){ try{ localStorage.setItem('mj_spr',JSON.stringify(SPR)); }catch(e){} clearTimeout(_spT); _spT=setTimeout(()=>{ if(S.view==='shelf') layoutShelf(); },400); } }
+function spineFail(el,id){ SPR[id]=0; const p=el.parentNode; p.classList.remove('img'); el.remove(); }
 function spineSize(b){
   const n=[...String(b.title||'')].length, per=15, maxH=232;
+  const r=SPR[b.id];
+  if(r>0&&spineImg(b)){ const h=196+(hash(b.author+b.title)%24); return { w:Math.max(16,Math.min(80,Math.round(h*r))), h, cols:1, real:true }; }
   const need=n*per+64, cols=Math.max(1,Math.ceil((n*per)/(maxH-64)));
   const h=Math.max(150,Math.min(maxH,need))+(hash(b.author+b.title)%14);
   return { w: Math.max(30, 16+cols*18) + (hash(b.title)%6), h, cols };
 }
-function spineHTML(b){ const s=spineSize(b), au=String(b.author||'').split(/\s*[·,]\s*/)[0], pub=String(b.publisher||'');
-  return `<button class="spine${s.cols>1?' multi':''}" style="--c:${color(b.title)};width:${s.w}px;height:${s.h}px" onclick="openBook('${b.id}')" title="${esc(b.title)}${au?' · '+esc(au):''}${pub?' · '+esc(pub):''}"><span>${esc(b.title)}</span>${au?`<small>${esc(au.slice(0,8))}</small>`:''}${pub?`<em>${esc(pub.slice(0,6))}</em>`:''}</button>`; }
+function spineHTML(b){ const s=spineSize(b), au=String(b.author||'').split(/\s*[·,]\s*/)[0], pub=String(b.publisher||''), si=SPR[b.id]===0?'':spineImg(b);
+  return `<button class="spine${s.cols>1?' multi':''}${si?' img':''}${s.real?' ok':''}" style="--c:${color(b.title)};width:${s.w}px;height:${s.h}px" onclick="openBook('${b.id}')" title="${esc(b.title)}${au?' · '+esc(au):''}${pub?' · '+esc(pub):''}">${si?`<img class="sp" src="${esc(si)}" alt="" referrerpolicy="no-referrer" loading="lazy" onload="spineLoaded(this,'${b.id}')" onerror="spineFail(this,'${b.id}')">`:''}<span>${esc(b.title)}</span>${au?`<small>${esc(au.slice(0,8))}</small>`:''}${pub?`<em>${esc(pub.slice(0,6))}</em>`:''}</button>`; }
 
 /* ---------- 데이터 ---------- */
 async function load(fresh){
@@ -1407,6 +1419,7 @@ function embedOf(f){
   const u=String(f.url||'');
   if(f.slides) return {type:'mock'};
   const ar=(S.auto||{})[u];
+  if(ar&&ar.pages&&ar.pages.length) return {type:'pages', pages:ar.pages};
   if(ar&&ar.frame) return {type:'frame', src:ar.frame};
   if(ar&&ar.err) return {type:'link', err:ar.err};
   let m;
@@ -1419,7 +1432,9 @@ function embedOf(f){
   // PPT·PDF·한글·워드 → 책방 안에서 열기 (PPT는 장 사진으로, PDF는 장마다 그려서, 나머지는 드라이브 보기)
   const nm=f.name||'', isDoc=/\.(pptx?|key|pdf|docx?|xlsx?|hwpx?)(\?|$)/i.test(u)||/\.(pptx?|key|pdf|docx?|xlsx?|hwpx?)$/i.test(nm);
   const notionFile=/amazonaws\.com|notion(usercontent|-static)?\.(so|com)/.test(u);
-  if(isDoc&&notionFile) return {type:'auto'}; // 노션 파일은 드라이브로 한 번 옮겨서 띄워요
+  // PPT·PDF·워드는 PDF로 받아서 책방 안에서 직접 장마다 그려요 (그림책 게임처럼). 한글·엑셀은 드라이브 보기로
+  if(/\.(pptx?|key|pdf|docx?)(\?|$)/i.test(u)||/\.(pptx?|key|pdf|docx?)$/i.test(nm)){ if(notionFile||(id&&/drive\.google\.com/.test(u))) return {type:'auto'}; }
+  if(isDoc&&notionFile) return {type:'auto', frameOnly:true};
   if(id && /drive\.google\.com/.test(u)) return {type:'frame', src:`https://drive.google.com/file/d/${id}/preview`};
   if(f.pages&&f.pages.length) return {type:'pages', pages:f.pages};
   return {type:'link'};
@@ -1432,7 +1447,7 @@ function fileViewer(files,key){
       ${p>0?`<button style="left:12px" onclick="S.fv['${k}']=${p-1};refreshViewer('${key}')">‹</button>`:''}
       ${p<f.slides.length-1?`<button style="right:12px" onclick="S.fv['${k}']=${p+1};refreshViewer('${key}')">›</button>`:''}
       <span class="pg">${p+1} / ${f.slides.length}</span></div>`; }
-  else if(e.type==='auto'){ stage=`<div class="nolink loadingf"><span class="spin"></span>노션 파일을 책방으로 옮기는 중이에요…<small>처음 한 번만 몇 초 걸려요. 다음부터는 바로 열려요.</small></div>`; setTimeout(()=>autoLoad(key,f),0); }
+  else if(e.type==='auto'){ stage=`<div class="nolink loadingf"><span class="spin"></span>자료를 책방 안에 펼치는 중이에요…<small>처음 한 번만 조금 걸려요.</small></div>`; setTimeout(()=>autoLoad(key,f),0); }
   else if(e.type==='pages'){ const PG=e.pages, k=key+'_s', p=Math.min(S.fv[k]||0,PG.length-1), pg=PG[p], src=typeof pg==='string'&&(pg.startsWith('data:')||pg.startsWith('http'))?pg:`https://lh3.googleusercontent.com/d/${pg}=w1600`;
     stage=`<div class="mslides pagesv"><img src="${esc(src)}" referrerpolicy="no-referrer" alt="">
       ${p>0?`<button style="left:12px" onclick="S.fv['${k}']=${p-1};refreshViewer('${key}')">‹</button>`:''}
@@ -1449,14 +1464,25 @@ function fileViewer(files,key){
 }
 const _fvFiles={};
 S.auto=S.auto||{}; const _autoBusy={};
+function setAutoMsg(key,t){ const el=document.querySelector('#fv_'+key+' .loadingf'); if(el) el.innerHTML=`<span class="spin"></span>${esc(t)}<small>처음 한 번만 조금 걸려요.</small>`; }
 function b64Bytes(b){ const s=atob(b), a=new Uint8Array(s.length); for(let i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return a; }
 async function autoLoad(key,f){
   const u=f.url; if(_autoBusy[u]) return; _autoBusy[u]=1;
   try{
     if(DEMO) throw new Error('미리보기 모드에서는 열 수 없어요. 책방을 연결하면 바로 열려요.');
     const q='&url='+encodeURIComponent(u)+'&name='+encodeURIComponent(f.name||'자료')+'&pid='+encodeURIComponent(key.slice(2));
+    const e=embedOf(f);
+    if(!e.frameOnly){
+      try{
+        setAutoMsg(key,'자료를 받아 오는 중이에요…');
+        const r=await fetch(API_URL+'?action=pdf'+q); const j=await r.json(); if(!j.ok) throw new Error(j.error||'');
+        setAutoMsg(key,'한 장씩 펼치는 중이에요…');
+        const bytes=b64Bytes(j.data), imgs=await pdfPages({name:f.name||'자료.pdf', arrayBuffer:async()=>bytes.buffer}, 120, .86, (i,n)=>setAutoMsg(key,`한 장씩 펼치는 중이에요… ${i} / ${n}`));
+        if(imgs.length){ S.auto[u]={pages:imgs.map(x=>x.src)}; delete _autoBusy[u]; refreshViewer(key); return; }
+      }catch(err){ console.warn(err); }
+    }
     const r=await fetch(API_URL+'?action=open'+q); const j=await r.json(); if(!j.ok) throw new Error(j.error||'열지 못했어요');
-    S.auto[u]={frame:`https://drive.google.com/file/d/${j.id}/preview`, pages:j.pages||[]};
+    S.auto[u]={frame:`https://drive.google.com/file/d/${j.id}/preview`};
   }catch(e){ S.auto[u]={err:e.message}; }
   delete _autoBusy[u]; refreshViewer(key);
 }
@@ -1503,7 +1529,7 @@ function similar(b){
 }
 
 /* ---------- 열쇠(비밀번호) ---------- */
-function updateKey(){ const k=$('#keyBtn'); k.classList.toggle('on',!!S.pass); k.innerHTML = '<i class="im im-key"></i>'+(S.pass?'문이 열려 있어요':'책방 열쇠'); }
+function updateKey(){ const k=$('#keyBtn'); if(!k) return; k.classList.toggle('on',!!S.pass); k.innerHTML = '<i class="im im-key"></i>'+(S.pass?'문이 열려 있어요':'책방 열쇠'); }
 async function toggleKey(){
   if(S.pass){ if(await askConfirm('열쇠를 돌려놓을까요? (이 기기에서 잠겨요)')){ S.pass=''; S.role=''; ssSet('mj_pass',null); ssSet('mj_role',null); updateKey(); render(); } return; }
   askKey();
@@ -1522,7 +1548,7 @@ async function tryKey(v){
     const t=S._afterKey; S._afterKey=null; if(t) t(); else closeModal();
   }catch(e){ busy(false); S.pass=''; toast(e.message); }
 }
-function needKey(fn){ if(S.pass) fn(); else askKey(fn); }
+function needKey(fn){ fn(); }
 
 /* ---------- 멤버 관리 ---------- */
 
@@ -2337,11 +2363,11 @@ function loadPdfJs(){
     s.onload=()=>{ window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; res(window.pdfjsLib); }; s.onerror=()=>{ _pdfjs=null; rej(new Error('PDF 도구를 불러오지 못했어요')); }; document.head.appendChild(s); });
   return _pdfjs;
 }
-async function pdfPages(file,max,q){
+async function pdfPages(file,max,q,onp){
   try{
     const lib=await loadPdfJs(); const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;
     const out=[]; const n=Math.min(doc.numPages,max||15);
-    for(let i=1;i<=n;i++){ const pg=await doc.getPage(i); const v=pg.getViewport({scale:1}); const sc=Math.min(2,1100/v.width); const vp=pg.getViewport({scale:sc});
+    for(let i=1;i<=n;i++){ if(onp) onp(i,n); const pg=await doc.getPage(i); const v=pg.getViewport({scale:1}); const sc=Math.min(3,(q?1600:1100)/v.width); const vp=pg.getViewport({scale:sc});
       const c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height; await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
       out.push({name:`${file.name.replace(/\.pdf$/i,'')}-${i}.jpg`, mime:'image/jpeg', data:c.toDataURL('image/jpeg',.82).split(',')[1], src:c.toDataURL('image/jpeg',q||.6)}); }
     return out;
