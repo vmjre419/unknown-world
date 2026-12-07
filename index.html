@@ -34,8 +34,8 @@ a{color:var(--terra)}
 
 /* ---------- 머리 ---------- */
 header.front{background:var(--paper);border-top:4px solid var(--ink)}
-.topline{max-width:1120px;margin:0 auto;padding:10px 24px 0;display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);letter-spacing:.08em}
-.signrow{max-width:1120px;margin:0 auto;padding:22px 24px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.topline{max-width:var(--maxw);margin:0 auto;padding:10px 24px 0;display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);letter-spacing:.08em}
+.signrow{max-width:var(--maxw);margin:0 auto;padding:22px 24px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .sign h1{margin:0;font-family:var(--serif);font-size:34px;font-weight:700;letter-spacing:.12em}
 .sign small{display:block;font-size:13px;color:var(--ink2);letter-spacing:.04em;margin-top:2px}
 .signrow .spacer{flex:1}
@@ -43,11 +43,11 @@ header.front{background:var(--paper);border-top:4px solid var(--ink)}
 .keybtn.on{border-color:var(--green);color:var(--green);background:#eef2ec}
 .addbtn{border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:999px;padding:8px 18px;font-size:14px}
 .addbtn:hover{background:var(--terra);border-color:var(--terra)}
-nav.tabs{max-width:1120px;margin:0 auto;padding:0 24px;display:flex;gap:28px;overflow-x:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+nav.tabs{max-width:var(--maxw);margin:0 auto;padding:0 24px;display:flex;gap:28px;overflow-x:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 nav.tabs a{flex:none;text-decoration:none;color:var(--ink2);padding:13px 0 11px;font-size:15px;border-bottom:2px solid transparent}
 nav.tabs a.on{color:var(--ink);border-color:var(--ink);font-weight:600}
-.demo{max-width:1072px;margin:16px auto 0;padding:9px 14px;background:#f3ecdf;border-radius:6px;font-size:13.5px;color:#6a5d48}
-main{max-width:1120px;margin:0 auto;padding:26px 24px 90px}
+.demo{max-width:calc(var(--maxw) - 48px);margin:16px auto 0;padding:9px 14px;background:#f3ecdf;border-radius:6px;font-size:13.5px;color:#6a5d48}
+main{max-width:var(--maxw);margin:0 auto;padding:26px 24px 90px}
 h2.sec{font-family:var(--serif);font-size:22px;font-weight:700;margin:48px 0 6px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 h2.sec small{font-family:var(--sans);font-size:13.5px;color:var(--ink2);font-weight:400}
 h2.sec small a{color:var(--ink2)}
@@ -92,8 +92,8 @@ h2.sec small a{color:var(--ink2)}
 .pop b{display:block;font-family:var(--sans);font-size:11.5px;color:var(--terra);font-weight:600;margin-bottom:2px;letter-spacing:.02em}
 .tabletitle{position:relative;text-align:center;color:#5d5245;font-family:var(--serif);font-size:16px;margin:-10px 0 26px}
 
-.memberRow{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:14px}
-.mcell{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px 0;cursor:pointer;text-align:left;transition:border-color .2s}
+.memberRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:14px}
+.mcell{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px 12px;cursor:pointer;text-align:left;transition:border-color .2s}
 .mcell:hover{border-color:var(--line2)}
 .mcell .plate{font-family:var(--serif);font-weight:700;font-size:15px}
 .mcell .mini{display:flex;align-items:flex-end;gap:2px;height:72px;margin-top:10px;border-bottom:5px solid var(--wood)}
@@ -514,7 +514,7 @@ h2.sec .im{width:40px;margin-right:-2px}
 .pcf .night{position:absolute;inset:0;background:var(--i-night) center/cover}
 .today h2 .im,.mtitle .im{width:34px;vertical-align:-6px;margin-right:6px}
 .mtitle{font-family:var(--serif);margin:0 0 10px;font-size:21px;display:flex;align-items:center}
-footer.shopfoot{max-width:1120px;margin:0 auto;padding:10px 24px 110px;display:flex;align-items:flex-end;justify-content:center;gap:22px;color:var(--ink2)}
+footer.shopfoot{max-width:var(--maxw);margin:0 auto;padding:10px 24px 110px;display:flex;align-items:flex-end;justify-content:center;gap:22px;color:var(--ink2)}
 footer.shopfoot .win{width:170px;aspect-ratio:1;border-radius:50%;background:var(--i-window) center/cover;box-shadow:0 10px 20px -14px rgba(60,40,20,.7)}
 footer.shopfoot .bench{width:110px}
 footer.shopfoot p{font-family:var(--serif);font-size:16px;line-height:1.8;margin:0 0 20px}
@@ -734,7 +734,7 @@ textarea.has-tb{border-radius:0 0 8px 8px!important}
 .cbk:hover{background:#fff8ec;border-color:var(--line)}
 .cbk .t{font-size:13px;text-align:center;line-height:1.3;word-break:keep-all}
 .cbk small{font-size:11.5px;color:var(--terra)}
-.classbtn{border:1px solid var(--plum);background:#fff8ec;color:var(--plum);border-radius:999px;padding:7px 14px;font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
+.classbtn{text-decoration:none;border:1px solid var(--plum);background:#fff8ec;color:var(--plum);border-radius:999px;padding:7px 14px;font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
 .classbtn:hover{background:var(--plum);color:#fbf3e8}
 /* 역할: 책·모임은 노션에서 */
 body.notion .ed-book{display:none!important}
@@ -890,6 +890,39 @@ body.standalone .appbtn{display:none}
 .spine img.sp{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;border-radius:2px 2px 0 0;opacity:0;transition:opacity .3s}
 .spine.img.ok img.sp{opacity:1}.spine.img.ok>span,.spine.img.ok>small,.spine.img.ok>em,.spine.img.ok::before{visibility:hidden}
 .spine.img.ok{background:#ddd;box-shadow:inset -2px 0 3px rgba(0,0,0,.18),1px 0 0 rgba(0,0,0,.08)}
+:root{--maxw:min(1440px,100%)}
+
+/* ---------- 수업 뷰어 페이지 ---------- */
+body.classmode .topline,body.classmode nav.tabs,body.classmode .bottomnav,body.classmode footer.shopfoot,body.classmode .footlogo,body.classmode .totop,body.classmode #topbtn,body.classmode .appbtn.big{display:none!important}
+body.classmode .signrow{padding-top:10px;padding-bottom:8px}
+.cview{padding-top:4px}
+.cv-top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.cv-top h2{font-family:var(--serif);font-size:28px;margin:0;color:var(--plum);display:flex;align-items:center;gap:8px}.cv-top h2 .im{width:34px}
+.cv-top small{color:var(--ink2);font-size:13.5px}
+.cv-back{color:var(--ink2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;background:#fffaf1}
+.cv-q{width:100%;font-size:22px;padding:16px 20px;border:2px solid var(--line2);border-radius:16px;background:#fffdf8;font-family:var(--sans);margin-bottom:12px}
+.cv-q:focus{outline:none;border-color:var(--plum)}
+.cv-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}.cv-tags .chip{font-size:14px;padding:6px 12px}
+.cv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:34px 26px}
+.cv-bk{border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:14px;transition:transform .15s,background .15s}
+.cv-bk:hover,.cv-bk:focus{background:#f6ecdc;transform:translateY(-3px)}
+.cv-bk .bk3d{position:relative;display:block;filter:drop-shadow(0 14px 12px rgba(50,30,10,.28));margin-bottom:10px}
+.cv-bk .bk3d::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;z-index:2;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.22) 45%,rgba(0,0,0,.08))}
+.cv-bk b{font-family:var(--serif);font-size:17px;color:#3a2a1c;text-align:center;line-height:1.3}
+.cv-bk small{font-size:13px;color:#6e5a45}
+.cv-bk em{font-style:normal;font-size:12.5px;color:var(--terra);background:#fbeee2;border-radius:999px;padding:2px 10px;margin-top:2px}
+@media (max-width:640px){ .cv-grid{grid-template-columns:repeat(2,1fr);gap:22px 12px} .cv-q{font-size:18px} }
+/* ---------- 실제 책등: 더 크고 또렷하게 ---------- */
+.spine img.sp{image-rendering:auto;backface-visibility:hidden;transform:translateZ(0)}
+.cab2 .row{min-height:200px}
+.mcell .rlist{display:flex;flex-direction:column;gap:4px;width:100%;margin-top:8px;text-align:left}
+.mcell .ri{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 4px;border-radius:6px;cursor:pointer}
+.mcell .ri:hover{background:#f3e7d4}
+.mcell .ri .cover,.mcell .ri img{width:26px!important;height:36px!important;border-radius:2px;box-shadow:0 2px 3px rgba(0,0,0,.18)}
+.mcell .ri .rt{font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--serif)}
+.mcell .ri small{font-size:11.5px;color:var(--ink2);white-space:nowrap;max-width:72px;overflow:hidden;text-overflow:ellipsis}
+.mcell .rmore{display:block;font-size:12px;color:var(--terra);margin-top:6px;text-align:right}
+.ostory{background:#fffaf1;border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-family:var(--serif);line-height:1.8;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -899,7 +932,7 @@ body.standalone .appbtn{display:none}
     <a class="sign" href="#/" onclick="goHome(event)" title="첫 화면으로"><i class="im im-logo_book logo" role="img" aria-label="미지의 세계 로고"></i><div><h1 id="shopName">미지의 세계</h1><small>그림책이 머무는 곳, 다시 꿈꾸는 시간</small></div></a>
     <div class="spacer"></div>
     <button class="sbtn" onclick="openSearch()"><i class="im im-glasses"></i>찾아보기</button>
-    <button class="classbtn" onclick="openClass()">▶ 수업하기</button>
+    <a class="classbtn" href="#/class">▶ 수업하기</a>
     <button class="addbtn" onclick="openForm(BOOKS_IN_NOTION?'mark':'book')">✎ 기록 남기기</button>
   </div>
   <nav class="tabs" id="tabs">
@@ -973,7 +1006,7 @@ const IMGD={sh_post:[3,120],sh_top:[1400,285],sh_plank:[1100,45],sh_bot:[1400,78
 /* ============================================================
    앱스 스크립트 웹 앱 주소를 넣으세요 (비워 두면 미리보기 모드)
    ============================================================ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbwAZahPYQr_R6yolkR8R5AxsGqpvjhQBbR_3dayg9fs73Bo5iM_vPWpZM0VDiSZHag/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzTJyYuW7p7YCxoPQF_j4BqNEVI8WJSEwe0Z7UZOoFrVPABEC3K9xDu6iZw5VdxTTQ/exec';
 // 책·모임은 노션에서 정리하고, 사이트에서는 보고 기록(책갈피·생각·질문·사진)만 남겨요. 사이트에서도 책을 올리게 하려면 false로.
 const BOOKS_IN_NOTION = false; // 누구나 사이트에서 책·발제를 넣을 수 있어요 (노션에 바로 들어가요)
 
@@ -1035,11 +1068,12 @@ let _spT; function spineLoaded(el,id){ const r=el.naturalWidth/el.naturalHeight;
   if(!had){ try{ localStorage.setItem('mj_spr',JSON.stringify(SPR)); }catch(e){} clearTimeout(_spT); _spT=setTimeout(()=>{ if(S.view==='shelf') layoutShelf(); },400); } }
 function spineFail(el,id){ SPR[id]=0; const p=el.parentNode; p.classList.remove('img'); el.remove(); }
 function spineSize(b){
-  const n=[...String(b.title||'')].length, per=15, maxH=232;
+  const n=[...String(b.title||'')].length, per=15, maxH=290;
   const r=SPR[b.id];
-  if(r>0&&spineImg(b)){ const h=196+(hash(b.author+b.title)%24); return { w:Math.max(16,Math.min(80,Math.round(h*r))), h, cols:1, real:true }; }
+  const SC=innerWidth<=640?.72:1;
+  if(r>0&&spineImg(b)){ const h=Math.round((262+(hash(b.author+b.title)%34))*SC); return { w:Math.max(10,Math.min(90,Math.round(h*r))), h, cols:1, real:true }; }
   const need=n*per+64, cols=Math.max(1,Math.ceil((n*per)/(maxH-64)));
-  const h=Math.max(150,Math.min(maxH,need))+(hash(b.author+b.title)%14);
+  const h=Math.round((Math.max(200,Math.min(maxH,need))+(hash(b.author+b.title)%26))*SC);
   return { w: Math.max(30, 16+cols*18) + (hash(b.title)%6), h, cols };
 }
 function spineHTML(b){ const s=spineSize(b), au=String(b.author||'').split(/\s*[·,]\s*/)[0], pub=String(b.publisher||''), si=SPR[b.id]===0?'':spineImg(b);
@@ -1076,7 +1110,8 @@ async function api(action, payload){
 /* ---------- 화면 전환 ---------- */
 function route(){
   const h = location.hash.replace('#/','');
-  S.view = ['shelf','meetings','outings','marks'].includes(h) ? h : 'home';
+  S.view = ['shelf','meetings','outings','marks','class'].includes(h) ? h : 'home';
+  document.body.classList.toggle('classmode', S.view==='class');
   document.querySelectorAll('#tabs a,#bnav a').forEach(a=>a.classList.toggle('on', a.dataset.v===S.view));
   if(S.data) render();
 }
@@ -1086,7 +1121,7 @@ function render(){
   $('#demoNote').classList.toggle('hidden', !DEMO);
   updateKey();
   const v = S.view;
-  $('#app').innerHTML = v==='shelf'?viewShelf() : v==='meetings'?viewMeetings() : v==='outings'?viewOutings() : v==='marks'?viewMarks() : viewHome();
+  $('#app').innerHTML = v==='class'?viewClass() : v==='shelf'?viewShelf() : v==='meetings'?viewMeetings() : v==='outings'?viewOutings() : v==='marks'?viewMarks() : viewHome();
   if(v==='shelf') layoutShelf();
   paintFarewell();
   document.body.classList.toggle('notion',BOOKS_IN_NOTION);
@@ -1101,7 +1136,7 @@ function storefront(){
   [[214,0],[262,1],[308,2]].forEach(([y])=>{
     let x=92;
     while(x<396 && books.length){
-      const b=books[(bi++)%books.length], s=spineSize(b), w=Math.round(s.w/3.4), h=Math.round(s.h/4.6);
+      const b=books[(bi++)%books.length], hh=hash(b.title||''), w=5+hh%5, h=26+(hh>>3)%14;
       if(x+w>398) break;
       shelves+=`<rect x="${x}" y="${y-h}" width="${w}" height="${h}" fill="${color(b.title)}" rx="1"/>`;
       x+=w+1;
@@ -1206,7 +1241,8 @@ function viewHome(){
       return `<button class="mcell" onclick="S.f.member=${jsq(m.name)};S.f.group='all';location.hash='#/shelf'">
         <span class="plate">${av(m.name,26)} ${esc(m.name)}</span> <span class="muted" style="font-size:13px">${bs.length}권</span>
         <span class="intro">${esc(m.intro||'')}</span>
-        <div class="mini">${bs.slice(0,14).map(b=>{const s=spineSize(b);return `<i style="display:block;width:${Math.round(s.w/2.6)}px;height:${Math.round(s.h/2.8)}px;background:${color(b.title)};border-radius:1px 1px 0 0"></i>`}).join('')||'<span class="muted" style="font-size:13px;padding-bottom:6px">아직 비어 있어요</span>'}</div>
+        <span class="rlist">${bs.slice(0,7).map(b=>`<span class="ri" onclick="event.stopPropagation();openBook('${b.id}')" title="${esc(b.title)}">${coverHTML(b,26)}<span class="rt">${esc(b.title)}</span><small>${esc(String(b.author||'').split(/\s*[·,]\s*/)[0].slice(0,8))}</small></span>`).join('')||'<span class="muted" style="font-size:13px">아직 비어 있어요</span>'}</span>
+        ${bs.length>7?`<span class="rmore">+ ${bs.length-7}권 더 보기 →</span>`:''}
       </button>`;}).join('')}
   </div>
 
@@ -1459,31 +1495,33 @@ function fileViewer(files,key){
   return `<div class="fview" id="fv_${esc(key)}">
     ${files.length>1?`<div class="tabs2">${files.map((x,j)=>`<button class="${j===i?'on':''}" onclick="S.fv['${key}']=${j};refreshViewer('${key}')">${j+1}. ${esc(x.name||'자료')}</button>`).join('')}</div>`:''}
     <div class="stage">${stage}</div>
-    <div class="bar3"><span>${esc(f.name||'자료')}</span><span>${e.type==='frame'?`<a style="cursor:pointer" onclick="bigView(${jsq(e.src)},${jsq(f.name||'자료')})">크게 보기 ⤢</a> · `:''}${f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener">원본 열기</a>`:''}</span></div>
+    <div class="bar3"><span>${esc(f.name||'자료')}</span><span>${e.type==='pages'?(PV[key]=e.pages,`<a style="cursor:pointer;font-weight:600" onclick="startPages(${jsq(plain(f.name||'자료'))},PV['${key}'],S.fv['${key}_s']||0)">전체 화면 ⤢</a> · `):''}${e.type==='frame'?`<a style="cursor:pointer" onclick="bigView(${jsq(e.src)},${jsq(f.name||'자료')})">크게 보기 ⤢</a> · `:''}${f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener">원본 열기</a>`:''}</span></div>
   </div>`;
 }
 const _fvFiles={};
 S.auto=S.auto||{}; const _autoBusy={};
 function setAutoMsg(key,t){ const el=document.querySelector('#fv_'+key+' .loadingf'); if(el) el.innerHTML=`<span class="spin"></span>${esc(t)}<small>처음 한 번만 조금 걸려요.</small>`; }
 function b64Bytes(b){ const s=atob(b), a=new Uint8Array(s.length); for(let i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return a; }
-async function autoLoad(key,f){
-  const u=f.url; if(_autoBusy[u]) return; _autoBusy[u]=1;
+async function autoFetch(f,pid,msg){
+  const u=f.url; msg=msg||(()=>{});
   try{
     if(DEMO) throw new Error('미리보기 모드에서는 열 수 없어요. 책방을 연결하면 바로 열려요.');
-    const q='&url='+encodeURIComponent(u)+'&name='+encodeURIComponent(f.name||'자료')+'&pid='+encodeURIComponent(key.slice(2));
-    const e=embedOf(f);
-    if(!e.frameOnly){
+    const q='&url='+encodeURIComponent(u)+'&name='+encodeURIComponent(f.name||'자료')+'&pid='+encodeURIComponent(pid);
+    if(!embedOf(f).frameOnly){
       try{
-        setAutoMsg(key,'자료를 받아 오는 중이에요…');
+        msg('자료를 받아 오는 중이에요…');
         const r=await fetch(API_URL+'?action=pdf'+q); const j=await r.json(); if(!j.ok) throw new Error(j.error||'');
-        setAutoMsg(key,'한 장씩 펼치는 중이에요…');
-        const bytes=b64Bytes(j.data), imgs=await pdfPages({name:f.name||'자료.pdf', arrayBuffer:async()=>bytes.buffer}, 120, .86, (i,n)=>setAutoMsg(key,`한 장씩 펼치는 중이에요… ${i} / ${n}`));
-        if(imgs.length){ S.auto[u]={pages:imgs.map(x=>x.src)}; delete _autoBusy[u]; refreshViewer(key); return; }
+        const bytes=b64Bytes(j.data), imgs=await pdfPages({name:f.name||'자료.pdf', arrayBuffer:async()=>bytes.buffer}, 120, .86, (i,n)=>msg(`한 장씩 펼치는 중이에요… ${i} / ${n}`));
+        if(imgs.length){ S.auto[u]={pages:imgs.map(x=>x.src)}; return; }
       }catch(err){ console.warn(err); }
     }
     const r=await fetch(API_URL+'?action=open'+q); const j=await r.json(); if(!j.ok) throw new Error(j.error||'열지 못했어요');
     S.auto[u]={frame:`https://drive.google.com/file/d/${j.id}/preview`};
   }catch(e){ S.auto[u]={err:e.message}; }
+}
+async function autoLoad(key,f){
+  const u=f.url; if(_autoBusy[u]) return; _autoBusy[u]=1;
+  await autoFetch(f,key.slice(2),t=>setAutoMsg(key,t));
   delete _autoBusy[u]; refreshViewer(key);
 }
 function refreshViewer(key){
@@ -1494,7 +1532,7 @@ function refreshViewer(key){
 function bigView(src,name){
   const v=document.createElement('div'); v.className='viewer';
   v.innerHTML=`<div class="bar"><b>${esc(name)}</b><button class="btn small" style="background:#fff" onclick="this.closest('.viewer').remove()">닫기 ×</button></div><div class="fullframe"><iframe src="${esc(src)}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>`;
-  document.body.appendChild(v);
+  document.body.appendChild(v); navPush();
 }
 
 /* ---------- 책갈피 벽 ---------- */
@@ -1515,8 +1553,13 @@ function viewMarks(){
 }
 
 /* ---------- 모달 ---------- */
-function openModal(html, kind){ $('#mcard').className='mcard'+(kind===true?' narrow':kind?' '+kind:''); $('#mcard').innerHTML='<button class="xbtn" onclick="closeModal()" aria-label="닫기">×</button>'+html; $('#modal').classList.remove('hidden'); $('#modal').scrollTop=0; enhanceEditors($('#mcard')); enhanceFiles($('#mcard')); }
-function closeModal(){ $('#modal').classList.add('hidden'); $('#mcard').innerHTML=''; }
+const MSTACK=[]; let NAVD=0;
+function navPush(){ NAVD++; try{ history.pushState({mj:NAVD},''); }catch(e){} }
+function openModal(html, kind){ const mm=$('#modal'), mc=$('#mcard'), open=mm&&!mm.classList.contains('hidden')&&mc.innerHTML;
+  if(open){ const same=mc.innerHTML.replace(/\s+/g,'').slice(0,160)===String(html).replace(/\s+/g,'').slice(0,160); if(!same){ MSTACK.push({h:mc.innerHTML,c:mc.className,s:mm.scrollTop}); navPush(); } }
+  else { MSTACK.length=0; navPush(); }
+  $('#mcard').className='mcard'+(kind===true?' narrow':kind?' '+kind:''); $('#mcard').innerHTML='<button class="xbtn" onclick="closeModal()" aria-label="닫기">×</button>'+html; $('#modal').classList.remove('hidden'); $('#modal').scrollTop=0; enhanceEditors($('#mcard')); enhanceFiles($('#mcard')); }
+function closeModal(){ $('#modal').classList.add('hidden'); $('#mcard').innerHTML=''; MSTACK.length=0; }
 addEventListener('keydown',e=>{ if(e.key==='Escape'){ const lb=$('.lightbox')||$('.viewer'); if(lb) lb.remove(); else closeModal(); } });
 
 function similar(b){
@@ -2386,10 +2429,13 @@ function lessonSlides(b){
   return sl;
 }
 const LV={};
-function startLesson(bid){
-  const b=bookById(bid); if(!b) return;
-  closeModal(); document.querySelector('.lv')?.remove();
-  Object.assign(LV,{b,slides:lessonSlides(b),i:0,s:1,x:0,y:0,pts:new Map(),thumbs:false});
+const PV={};
+// 자료 한 개(PPT·PDF 장 사진)를 바로 전체 화면으로
+function startPages(title,pages,i){ startLesson(null,{b:{id:'_v',title,author:'',files:[],tags:[]},slides:pages.map((p,k)=>({t:'img',src:typeof p==='string'&&(p.startsWith('data:')||p.startsWith('http'))?p:`https://lh3.googleusercontent.com/d/${p}=w2400`,cap:`${title} · ${k+1}쪽`})),i:i||0}); }
+function startLesson(bid,custom){
+  const b=custom?custom.b:bookById(bid); if(!b) return;
+  const keepModal=!!custom; if(!keepModal) closeModal(); document.querySelector('.lv')?.remove();
+  Object.assign(LV,{b,slides:custom?custom.slides:lessonSlides(b),i:custom?custom.i:0,s:1,x:0,y:0,pts:new Map(),thumbs:false});
   const el=document.createElement('div'); el.className='lv'; el.tabIndex=0;
   el.innerHTML=`<div class="lv-stage" id="lvStage"><div class="lv-move" id="lvMove"></div></div>
     <div class="lv-top"><b>${esc(b.title)}</b><span id="lvCap"></span><button onclick="lvFull()" title="전체 화면 (F)">⛶</button><button onclick="endLesson()" title="닫기 (Esc)">✕</button></div>
@@ -2398,8 +2444,13 @@ function startLesson(bid){
       <i></i><button onclick="lvZoom(1/1.25)" title="작게 (-)">－</button><button onclick="lvReset()" title="원래 크기 (0)" id="lvPct">100%</button><button onclick="lvZoom(1.25)" title="크게 (+)">＋</button>
       <i></i><button onclick="LV.thumbs=!LV.thumbs;lvThumbs()" title="모아 보기 (G)">▦</button>
     </div><div class="lv-thumbs" id="lvThumbs"></div>`;
-  document.body.appendChild(el); el.focus();
+  document.body.appendChild(el); el.focus(); navPush();
   lvBind(el.querySelector('#lvStage')); lvShow(); lvFull(true);
+  // PPT·PDF는 책방 안에서 장마다 펼쳐 넣어요
+  (b.files||[]).filter(f=>f.url&&embedOf(f).type==='auto'&&!(S.auto[f.url])).forEach(async f=>{
+    if(_autoBusy[f.url]) return; _autoBusy[f.url]=1; await autoFetch(f,b.id,t=>{ const n=document.querySelector('.lv-loading'); if(n) n.textContent=t; }); delete _autoBusy[f.url];
+    if(LV.b===b&&document.querySelector('.lv')){ const cur=LV.slides[LV.i]; LV.slides=lessonSlides(b); const k=LV.slides.findIndex(x=>x===cur||(x.cap&&cur&&x.cap===cur.cap)); if(k>=0) LV.i=k; LV.i=Math.min(LV.i,LV.slides.length-1); lvShow(); }
+  });
 }
 function endLesson(){ const el=document.querySelector('.lv'); if(el) el.remove(); try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){} }
 function lvFull(onlyEnter){ const el=document.querySelector('.lv'); if(!el) return; try{ if(!document.fullscreenElement) el.requestFullscreen&&el.requestFullscreen().catch(()=>{}); else if(!onlyEnter) document.exitFullscreen(); }catch(e){} }
@@ -2410,6 +2461,7 @@ function lvShow(){
   if(sl.t==='cover') mv.innerHTML=`<div class="lv-cover">${coverHTML(b,Math.min(360,innerHeight*.5))}<div class="lv-ct"><div class="callno">${callNo(b)}</div><h1>${esc(b.title)}</h1><p>${esc([b.illustrator?(b.author&&'글 '+b.author):b.author,b.illustrator&&'그림 '+b.illustrator,b.translator&&'옮김 '+b.translator,b.publisher].filter(Boolean).join(' · '))}</p>${b.note?`<blockquote class="md">${md(b.note)}</blockquote>`:''}</div></div>`;
   else if(sl.t==='img') mv.innerHTML=`<img src="${esc(sl.src)}" referrerpolicy="no-referrer" draggable="false" alt="">`;
   else if(sl.t==='mock') mv.innerHTML=`<div class="lv-mock"><h2>${esc(sl.s[0])}</h2><p>${esc(sl.s[1]||'')}</p></div>`;
+  else if(embedOf(sl.f).type==='auto') mv.innerHTML=`<div class="lv-mock"><div class="spin" style="margin:0 auto 12px"></div><p class="lv-loading">자료를 펼치는 중이에요…</p></div>`;
   else { const e=embedOf(sl.f); mv.innerHTML=e.type==='frame'?`<iframe src="${esc(e.src)}" allowfullscreen></iframe><div class="lv-note">이 자료는 원본 화면이라 손가락 확대는 자료 안에서 해 주세요</div>`:`<div class="lv-mock"><h2>${esc(sl.f.name)}</h2><p><a href="${esc(sl.f.url)}" target="_blank" rel="noopener" style="color:#f3d9a0">새 창에서 열기</a></p></div>`; }
   document.getElementById('lvCap').textContent=sl.cap||'표지';
   document.getElementById('lvNo').textContent=`${LV.i+1} / ${LV.slides.length}`;
@@ -2448,7 +2500,25 @@ addEventListener('keydown',e=>{ if(!document.querySelector('.lv')) return;
   else if(k==='f'||k==='F'){ lvFull(); } else if(k==='g'||k==='G'){ LV.thumbs=!LV.thumbs; lvThumbs(); } },true);
 
 /* 수업 찾기: 검색 → 누르면 바로 전체 화면 */
-function openClass(){
+/* ---------- 수업 뷰어 (책 위주, 전자칠판용) ---------- */
+function viewClass(){
+  const tags=[...new Set(D().books.flatMap(b=>b.tags||[]))].slice(0,24);
+  setTimeout(()=>{ classPage(S.cq||''); const i=$('#cq2'); if(i&&!('ontouchstart' in window)) i.focus(); },0);
+  return `<div class="cview">
+    <div class="cv-top"><a class="cv-back" href="#/">← 책방으로</a><h2><i class="im im-candle"></i>수업 뷰어</h2><small>책을 누르면 표지 → 자료 → 장면 순서로 전체 화면에 펼쳐져요. 두 손가락으로 확대, 옆으로 밀면 다음 장.</small></div>
+    <input type="search" id="cq2" class="cv-q" placeholder="그림책 제목 · 작가 · 태그로 찾기" value="${esc(S.cq||'')}" oninput="S.cq=this.value;classPage(this.value)">
+    <div class="cv-tags"><span class="chip ${!S.ctag?'on':''}" onclick="S.ctag='';classPage(S.cq||'');render()">전체</span><span class="chip ${S.ctag==='@files'?'on':''}" onclick="S.ctag='@files';render()">📎 자료 있는 책</span>${tags.map(t=>`<span class="chip ${S.ctag===t?'on':''}" onclick="S.ctag=${jsq(t)};render()">#${esc(t)}</span>`).join('')}</div>
+    <div class="cv-grid" id="cvres"></div></div>`;
+}
+function classPage(q){
+  q=String(q||'').trim().toLowerCase(); const box=$('#cvres'); if(!box) return;
+  let list=D().books.filter(b=>(!q||[b.title,b.author,b.illustrator,b.publisher,...(b.tags||[])].join(' ').toLowerCase().includes(q))
+    &&(!S.ctag||(S.ctag==='@files'?(b.files||[]).length:(b.tags||[]).includes(S.ctag))));
+  list.sort((a,b)=>((b.files||[]).length-(a.files||[]).length)||String(b.created).localeCompare(String(a.created)));
+  box.innerHTML=list.map(b=>{ const nf=(b.files||[]).length, ns=D().marks.filter(m=>m.bookId===b.id&&m.kind==='장면'&&m.photo).length;
+    return `<button class="cv-bk" onclick="startLesson('${b.id}')"><span class="bk3d">${coverHTML(b,180)}</span><b>${esc(b.title)}</b><small>${esc(String(b.author||'').split(/\s*[·,]\s*/)[0])}</small>${nf||ns?`<em>${nf?`📎 자료 ${nf}`:''}${nf&&ns?' · ':''}${ns?`🖼 장면 ${ns}`:''}</em>`:''}</button>`; }).join('')||'<div class="empty">찾는 책이 없어요</div>';
+}
+function openClass(){ location.hash='#/class'; return;
   openModal(`<h2 class="mtitle"><i class="im im-candle"></i>수업하기</h2>
     <p class="muted" style="margin:-4px 0 12px;font-size:13.5px">그림책을 찾아 누르면 바로 전체 화면으로 펼쳐져요. 두 손가락으로 확대, 한 손가락으로 끌어 옮기고, 옆으로 밀면 다음 장이에요.</p>
     <div class="form"><input type="text" id="cq" placeholder="책 제목·작가·태그로 찾기" oninput="classFind(this.value)" autofocus></div>
@@ -2472,7 +2542,10 @@ function opFront(o,i){
 }
 function opBack(o){
   const st=D().marks.filter(k=>k.outingId===o.id), dt=o.date?new Date(o.date+'T00:00:00'):null;
-  const msg = st.length ? st.slice(0,2).map(k=>`${esc(plainT(k.text).slice(0,90))}<br><i>— ${esc(k.author||'')}</i>`).join('<br><br>') : '함께 걸은 하루를 이 엽서에 담아 둡니다.';
+  const sto=String(o.story||'').split('\n').map(x=>plainT(x.replace(/^(##\s|-\s|\d+\.\s|>\s)/,''))).filter(Boolean);
+  const parts=[]; if(sto.length) parts.push(esc(sto.join(' · ').slice(0,st.length?150:260))+(sto.join(' · ').length>(st.length?150:260)?'…':''));
+  st.slice(0,sto.length?1:2).forEach(k=>parts.push(`${esc(plainT(k.text).slice(0,90))}<br><i>— ${esc(k.author||'')}</i>`));
+  const msg = parts.length ? parts.join('<br><br>') : '함께 걸은 하루를 이 엽서에 담아 둡니다.';
   const isUrl=/^https?:/.test(o.place||'');
   return `<div class="pcb"><div class="l">
       <div class="lb">POSTCARD · 함께 다녀온 곳</div>
@@ -2508,6 +2581,7 @@ function openOuting(id,flip){
       <button class="btn small" onclick="printOutings(['${id}'])">엽서 인쇄 · PDF</button>
       ${o.url?`<a class="btn small admin-only" href="${esc(o.url)}" target="_blank" rel="noopener">노션에서 고치기</a>`:''}
     </div>
+    ${o.story?`<div class="sub">그날의 기록 <span class="muted" style="font-size:13px">노션 페이지</span></div><div class="ostory md">${md(o.story)}</div>`:''}
     <div class="sub">그날의 이야기 <span class="muted" style="font-size:14px">${st.length}</span></div>
     <div class="bmarks">${st.map(k=>`<div class="bmk" style="--c:${MARK_COLORS[hash(k.id)%MARK_COLORS.length]}"><div class="md">${md(k.text)}</div><div class="w">${av(k.author,22)}<span>${esc(k.author||'')}</span>${edBtn(k)}</div></div>`).join('')}
       <button class="addcard" onclick="openForm('mark',{outingId:'${id}',kind:'다녀온 이야기'})"><span>＋</span>그날의 이야기 남기기</button></div>
@@ -2714,7 +2788,18 @@ function demoWrite(action,p){
   return Promise.resolve({ok:true});
 }
 
-addEventListener('hashchange',()=>{ closeModal(); route(); });
+addEventListener('hashchange',()=>{ closeModal(); document.querySelector('.lv')?.remove(); route(); });
+// 뒤로 가기: 맨 위에 열린 것부터 하나씩 닫아요 (수업 화면 → 크게 보기 → 이전 창 → 창)
+addEventListener('popstate',e=>{
+  if(document.querySelector('.lv')){ endLesson(); return; }
+  const vs=document.querySelectorAll('.viewer'); if(vs.length){ vs[vs.length-1].remove(); return; }
+  const mm=$('#modal');
+  if(mm&&!mm.classList.contains('hidden')){
+    if(MSTACK.length){ const p=MSTACK.pop(); $('#mcard').className=p.c; $('#mcard').innerHTML=p.h; mm.scrollTop=p.s; try{ enhanceEditors&&enhanceEditors(); }catch(x){} return; }
+    closeModal(); return;
+  }
+  if(e.state&&e.state.mj) history.back(); // 이미 닫은 창의 자리는 건너뛰어요
+});
 route(); load();
 </script>
 </body>
