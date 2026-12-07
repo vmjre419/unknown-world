@@ -923,6 +923,10 @@ body.classmode .signrow{padding-top:10px;padding-bottom:8px}
 .mcell .ri small{font-size:11.5px;color:var(--ink2);white-space:nowrap;max-width:72px;overflow:hidden;text-overflow:ellipsis}
 .mcell .rmore{display:block;font-size:12px;color:var(--terra);margin-top:6px;text-align:right}
 .ostory{background:#fffaf1;border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-family:var(--serif);line-height:1.8;margin-bottom:8px}
+.spop{position:fixed;z-index:60;width:176px;padding:12px 13px 10px;background:#fffaf1;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 30px rgba(50,30,10,.25);pointer-events:none;opacity:0;transform:translateX(-6px) scale(.97);transition:opacity .15s,transform .15s;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.spop.left{transform:translateX(6px) scale(.97)}.spop.on{opacity:1;transform:none}
+.spop .cover,.spop img{box-shadow:0 8px 14px rgba(0,0,0,.25);border-radius:3px}
+.spop b{font-family:var(--serif);font-size:14.5px;line-height:1.3;color:#3a2a1c}.spop small{font-size:11.5px;color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -1006,7 +1010,7 @@ const IMGD={sh_post:[3,120],sh_top:[1400,285],sh_plank:[1100,45],sh_bot:[1400,78
 /* ============================================================
    앱스 스크립트 웹 앱 주소를 넣으세요 (비워 두면 미리보기 모드)
    ============================================================ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbzTJyYuW7p7YCxoPQF_j4BqNEVI8WJSEwe0Z7UZOoFrVPABEC3K9xDu6iZw5VdxTTQ/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyQxpEh-dYvsFhlIBCBO5FLZJ1QTd9MOTejgSY6usdKoo0GUJns26cgyX3rvkyF8pk/exec';
 // 책·모임은 노션에서 정리하고, 사이트에서는 보고 기록(책갈피·생각·질문·사진)만 남겨요. 사이트에서도 책을 올리게 하려면 false로.
 const BOOKS_IN_NOTION = false; // 누구나 사이트에서 책·발제를 넣을 수 있어요 (노션에 바로 들어가요)
 
@@ -1502,22 +1506,59 @@ const _fvFiles={};
 S.auto=S.auto||{}; const _autoBusy={};
 function setAutoMsg(key,t){ const el=document.querySelector('#fv_'+key+' .loadingf'); if(el) el.innerHTML=`<span class="spin"></span>${esc(t)}<small>처음 한 번만 조금 걸려요.</small>`; }
 function b64Bytes(b){ const s=atob(b), a=new Uint8Array(s.length); for(let i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return a; }
+// PPTX는 사이트가 직접 슬라이드를 그려서 장 사진으로 만들어요 (바꾸기·드라이브 미리보기 없이)
+let _pptxLib;
+function loadPptxLib(){ if(_pptxLib) return _pptxLib;
+  _pptxLib=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/pptx-preview@1.0.7/dist/pptx-preview.umd.js';
+    sc.onload=()=>window.pptxPreview?res(window.pptxPreview):rej(new Error('PPT 보기 도구를 불러오지 못했어요')); sc.onerror=()=>{ _pptxLib=null; rej(new Error('PPT 보기 도구를 불러오지 못했어요 (인터넷 확인)')); }; document.head.appendChild(sc); });
+  return _pptxLib; }
+const toDataUrl=async u=>{ const bl=await (await fetch(u)).blob(); return await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(bl); }); };
+async function slideImg(node,W){
+  node.style.margin='0';
+  const H=Math.round(node.getBoundingClientRect().height)||Math.round(W*9/16);
+  for(const im of node.querySelectorAll('img')) if(/^blob:/.test(im.src)) try{ im.src=await toDataUrl(im.src); }catch(e){}
+  for(const el of node.querySelectorAll('[style*="blob:"]')){ const m=el.getAttribute('style').match(/blob:[^)"']+/g)||[]; for(const bu of m){ try{ const d=await toDataUrl(bu); el.setAttribute('style',el.getAttribute('style').split(bu).join(d)); }catch(e){} } }
+  const xml=new XMLSerializer().serializeToString(node);
+  const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${W}px;height:${H}px;overflow:hidden">${xml}</div></foreignObject></svg>`);
+  try{ const im=new Image(); await new Promise((r,j)=>{ im.onload=r; im.onerror=j; im.src=url; });
+    const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.drawImage(im,0,0); return c.toDataURL('image/jpeg',.9);
+  }catch(e){ return url; } // 아이패드 사파리는 그림 그대로(SVG) 보여 줘요
+}
+async function pptxPages(buf,onp){
+  const lib=await loadPptxLib(), W=1600, host=document.createElement('div');
+  host.style.cssText=`position:fixed;left:-30000px;top:0;width:${W}px;pointer-events:none`; document.body.appendChild(host);
+  try{ const pv=lib.init(host,{width:W,height:900,mode:'list'}); await pv.preview(buf);
+    await new Promise(r=>setTimeout(r,120));
+    const sl=[...host.querySelectorAll('.pptx-preview-slide-wrapper')], out=[];
+    for(let i=0;i<sl.length;i++){ if(onp) onp(i+1,sl.length); out.push(await slideImg(sl[i],W)); }
+    return out;
+  } finally { host.remove(); }
+}
 async function autoFetch(f,pid,msg){
-  const u=f.url; msg=msg||(()=>{});
+  const u=f.url, nm=f.name||''; msg=msg||(()=>{});
+  const isPptx=/\.pptx(\?|$)/i.test(u)||/\.pptx$/i.test(nm), isPdf=/\.pdf(\?|$)/i.test(u)||/\.pdf$/i.test(nm);
   try{
     if(DEMO) throw new Error('미리보기 모드에서는 열 수 없어요. 책방을 연결하면 바로 열려요.');
-    const q='&url='+encodeURIComponent(u)+'&name='+encodeURIComponent(f.name||'자료')+'&pid='+encodeURIComponent(pid);
-    if(!embedOf(f).frameOnly){
-      try{
-        msg('자료를 받아 오는 중이에요…');
-        const r=await fetch(API_URL+'?action=pdf'+q); const j=await r.json(); if(!j.ok) throw new Error(j.error||'');
-        const bytes=b64Bytes(j.data), imgs=await pdfPages({name:f.name||'자료.pdf', arrayBuffer:async()=>bytes.buffer}, 120, .86, (i,n)=>msg(`한 장씩 펼치는 중이에요… ${i} / ${n}`));
+    const q='&url='+encodeURIComponent(u)+'&name='+encodeURIComponent(nm||'자료')+'&pid='+encodeURIComponent(pid);
+    if(isPptx||isPdf){
+      msg('자료를 받아 오는 중이에요…');
+      const j=await (await fetch(API_URL+'?action=raw'+q)).json(); if(!j.ok) throw new Error(j.error||'자료를 받지 못했어요');
+      const bytes=b64Bytes(j.data);
+      const pages=isPptx ? await pptxPages(bytes.buffer,(i,n)=>msg(`슬라이드를 펼치는 중이에요… ${i} / ${n}`))
+                         : (await pdfPages({name:nm||'자료.pdf', arrayBuffer:async()=>bytes.buffer}, 150, .86, (i,n)=>msg(`한 장씩 펼치는 중이에요… ${i} / ${n}`))).map(x=>x.src);
+      if(!pages.length) throw new Error('펼칠 장이 없어요');
+      S.auto[u]={pages}; return;
+    }
+    if(!embedOf(f).frameOnly){ // 옛 .ppt · 워드 → PDF로 바꿔서
+      try{ msg('PDF로 바꾸는 중이에요…');
+        const j=await (await fetch(API_URL+'?action=pdf'+q)).json(); if(!j.ok) throw new Error(j.error||'');
+        const bytes=b64Bytes(j.data), imgs=await pdfPages({name:'자료.pdf', arrayBuffer:async()=>bytes.buffer}, 150, .86, (i,n)=>msg(`한 장씩 펼치는 중이에요… ${i} / ${n}`));
         if(imgs.length){ S.auto[u]={pages:imgs.map(x=>x.src)}; return; }
       }catch(err){ console.warn(err); }
     }
-    const r=await fetch(API_URL+'?action=open'+q); const j=await r.json(); if(!j.ok) throw new Error(j.error||'열지 못했어요');
+    const j=await (await fetch(API_URL+'?action=open'+q)).json(); if(!j.ok) throw new Error(j.error||'열지 못했어요');
     S.auto[u]={frame:`https://drive.google.com/file/d/${j.id}/preview`};
-  }catch(e){ S.auto[u]={err:e.message}; }
+  }catch(e){ S.auto[u]={err:'자료를 펼치지 못했어요: '+e.message}; }
 }
 async function autoLoad(key,f){
   const u=f.url; if(_autoBusy[u]) return; _autoBusy[u]=1;
@@ -1805,7 +1846,23 @@ function nextCard(){
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><button class="btn small dark" onclick="todayMode('${m.id}')">🕯 오늘 모임 모드</button><button class="btn small ed-book" onclick="editMeeting('${m.id}')">주제 고치기</button>${m.url?`<a class="btn small admin-only" href="${esc(m.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">노션에서 고치기</a>`:''}</div></div></div>`;
 }
 
-/* ---------- 모임 달력 ---------- */
+/* ---------- 책등에 마우스를 올리면 표지가 옆에 ---------- */
+(function(){
+  if(!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  let pop, cur;
+  const hide=()=>{ if(pop) pop.classList.remove('on'); cur=null; };
+  document.addEventListener('mouseover',e=>{
+    const sp=e.target.closest&&e.target.closest('.spine'); if(!sp){ if(cur) hide(); return; } if(sp===cur) return;
+    const id=(sp.getAttribute('onclick')||'').match(/openBook\('([^']+)'\)/); const b=id&&bookById(id[1]); if(!b) return;
+    cur=sp; if(!pop){ pop=document.createElement('div'); pop.className='spop'; document.body.appendChild(pop); }
+    pop.innerHTML=`${coverHTML(b,150)}<b>${esc(b.title)}</b><small>${esc([b.author,b.publisher].filter(Boolean).join(' · '))}</small>`;
+    const r=sp.getBoundingClientRect(), W=176, right=r.right+W+16<innerWidth;
+    pop.style.left=(right?r.right+10:r.left-W-10)+'px'; pop.style.top=Math.max(10,Math.min(innerHeight-300,r.top+r.height/2-140))+'px';
+    pop.classList.toggle('left',!right); pop.classList.add('on');
+  });
+  addEventListener('scroll',hide,{passive:true});
+})();
+/* ---------- 모임 달력 (js) ---------- */
 function meetCal(){
   const base=new Date(todayStr()+'T00:00:00'); S.calOff=S.calOff||0;
   const d0=new Date(base.getFullYear(),base.getMonth()+S.calOff,1), y=d0.getFullYear(), mo=d0.getMonth();
