@@ -1022,7 +1022,7 @@ const IMGD={sh_post:[3,120],sh_top:[1400,285],sh_plank:[1100,45],sh_bot:[1400,78
 /* ============================================================
    앱스 스크립트 웹 앱 주소를 넣으세요 (비워 두면 미리보기 모드)
    ============================================================ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbz6FVXYYJYG5T-lemSLzmMO7nWSkB2lRCCPR_F6u1PGJVQxvt6OwKL-08CL3dKAjGA/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyva-uPh5zw4Iqk_RR1yIkA8RnutQikCiJDzDndh4VP9yqvLP727_L13ajRjERlQKM/exec';
 // 책·모임은 노션에서 정리하고, 사이트에서는 보고 기록(책갈피·생각·질문·사진)만 남겨요. 사이트에서도 책을 올리게 하려면 false로.
 const BOOKS_IN_NOTION = false; // 누구나 사이트에서 책·발제를 넣을 수 있어요 (노션에 바로 들어가요)
 
@@ -1227,7 +1227,7 @@ function viewHome(){
       ${todayBoard()}
     </div>
     <div class="news"><i class="im im-mug mug"></i>
-      <h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">책방에 쌓인 것들 <button class="btn small" onclick="busy(true,'새 기록을 가져오는 중…');load(true).then(()=>{busy(false);toast('최신 기록으로 바꿨어요')})">↻ 새로 불러오기</button></h3>
+      <h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">책방에 쌓인 것들 <button class="btn small" onclick="busy(true,'새 기록을 가져오는 중…');load(true).then(()=>{busy(false);toast('최신 기록으로 바꿨어요')})">↻ 새로 불러오기</button> <button class="btn small" title="노션의 PPT 자료를 그림책별 장 사진으로 정리해요 (10분 안에 시작, 밤 3시마다 자동)" onclick="scenesKick()">🖼 자료 사진 정리</button></h3>
       <div class="stat">
         <div><i class="im im-seal_gold"></i><b>${d.books.length}</b>권의 그림책</div>
         <div><i class="im im-seal_green"></i><b>${d.meetings.length}</b>번의 발제</div>
@@ -1584,17 +1584,19 @@ async function pptxPages(buf,onp,onImg){
   } finally { host.remove(); keepers.forEach(k=>k.remove()); }
 }
 // 펼친 장 사진을 드라이브에 저장 → 다음부터는 누구든 바로 봐요
-async function savePics(did,name,pages){
+async function savePics(did,name,pages,pid){
+  const bk=pid&&bookById(pid), mt=!bk&&pid&&(D().meetings||[]).find(m=>m.id===pid), owner_title=(bk||mt||{}).title||'기타', kind=mt?'meeting':'book';
   if(!did||DEMO||!pages.length||!pages.every(p=>/^data:image\/jpeg/.test(p))) return;
   const owner=S.owner||(S.owner=Math.random().toString(36).slice(2));
   let i=0;
   while(i<pages.length){ const batch=[]; let sz=0;
     while(i<pages.length&&batch.length<10&&(!batch.length||sz<3e6)){ const d=pages[i].split(',')[1]; batch.push(d); sz+=d.length; i++; }
-    let j; try{ j=await api('savePages',{id:did,name:name||'자료',from:i-batch.length,total:pages.length,owner,pages:batch}); }catch(e){ console.warn('savePages',e); return; }
+    let j; try{ j=await api('savePages',{id:did,name:name||'자료',owner_title,kind,from:i-batch.length,total:pages.length,owner,pages:batch}); }catch(e){ console.warn('savePages',e); return; }
     if(j.busy||j.skip) return;
     if(j.done&&j.pages){ for(const ff of allFiles()) if(ff&&RAW[ff.url]&&RAW[ff.url].id===did) ff.pics=j.pages; }
   }
 }
+async function scenesKick(){ try{ const j=await api('scenes',{}); const l=j.last||{}; toast('자료 사진 정리를 예약했어요. 10분 안에 시작해서 끝날 때까지 이어서 해요'+(l.at?` (지난번: ${String(l.at).slice(5,16).replace('T',' ')} · 남은 자료 ${l.left||0}개)`:'')); }catch(e){ toast('예약하지 못했어요: '+e.message); } }
 function allFiles(){ const d=D(); return [].concat(...(d.books||[]).map(b=>b.files||[]),...(d.meetings||[]).map(m=>m.files||[]),...(d.outings||[]).map(o=>o.files||[])); }
 // 장이 하나씩 펼쳐질 때마다 S.auto에 이어 붙여요 (첫 장부터 바로 보이게)
 function pageSink(u,onPage){ const arr=[]; let tot=0; return (i,src,n)=>{ arr[i]=src; tot=n; let c=0; while(arr[c]) c++; S.auto[u]={pages:arr.slice(0,c), partial:c<n, total:n}; if(onPage) onPage(c,n); }; }
@@ -1619,13 +1621,13 @@ async function autoFetch(f,pid,msg,onPage){
       const pages=isPptx ? await pptxPages(bytes.buffer,(i,n)=>msg(`슬라이드를 펼치는 중이에요… ${i} / ${n}`),sink)
                          : (await pdfPages({name:nm||'자료.pdf', arrayBuffer:async()=>bytes.buffer.slice(0)}, 150, .86, (i,n)=>msg(`한 장씩 펼치는 중이에요… ${i} / ${n}`),sink)).map(x=>x.src);
       if(!pages.length) throw new Error('펼칠 장이 없어요');
-      S.auto[u]={pages}; savePics(did,fname||nm,pages); return;
+      S.auto[u]={pages}; savePics(did,fname||nm,pages,pid); return;
     }
     if(!embedOf(f).frameOnly){ // 옛 .ppt · 워드 → PDF로 바꿔서
       try{ msg('PDF로 바꾸는 중이에요…');
         const j=await (await fetch(API_URL+'?action=pdf'+q)).json(); if(!j.ok) throw new Error(j.error||'');
         const bytes=b64Bytes(j.data), imgs=await pdfPages({name:'자료.pdf', arrayBuffer:async()=>bytes.buffer}, 150, .86, (i,n)=>msg(`한 장씩 펼치는 중이에요… ${i} / ${n}`), pageSink(u,onPage));
-        if(imgs.length){ const pg=imgs.map(x=>x.src); S.auto[u]={pages:pg}; if(j.src||j.id) savePics(j.src||j.id,nm,pg); return; }
+        if(imgs.length){ const pg=imgs.map(x=>x.src); S.auto[u]={pages:pg}; if(j.src||j.id) savePics(j.src||j.id,nm,pg,pid); return; }
       }catch(err){ console.warn(err); }
     }
     const j=await (await fetch(API_URL+'?action=open'+q)).json(); if(!j.ok) throw new Error(j.error||'열지 못했어요');
