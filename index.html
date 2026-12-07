@@ -1022,7 +1022,7 @@ const IMGD={sh_post:[3,120],sh_top:[1400,285],sh_plank:[1100,45],sh_bot:[1400,78
 /* ============================================================
    앱스 스크립트 웹 앱 주소를 넣으세요 (비워 두면 미리보기 모드)
    ============================================================ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbyhgjBHa02N_fXy2c2tXuhRxIetEOsS_zlsJMMNQV4-I9fIQfhNmykpsLNboeL-Jnc/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbz6FVXYYJYG5T-lemSLzmMO7nWSkB2lRCCPR_F6u1PGJVQxvt6OwKL-08CL3dKAjGA/exec';
 // 책·모임은 노션에서 정리하고, 사이트에서는 보고 기록(책갈피·생각·질문·사진)만 남겨요. 사이트에서도 책을 올리게 하려면 false로.
 const BOOKS_IN_NOTION = false; // 누구나 사이트에서 책·발제를 넣을 수 있어요 (노션에 바로 들어가요)
 
@@ -1478,6 +1478,7 @@ function embedOf(f){
   if(ar&&ar.pages&&ar.pages.length) return {type:'pages', pages:ar.pages};
   if(ar&&ar.frame) return {type:'frame', src:ar.frame};
   if(ar&&ar.err) return {type:'link', err:ar.err};
+  if(f.pics&&f.pics.length) return {type:'pages', pages:f.pics}; // 한 번 펼쳐서 드라이브에 저장해 둔 장 사진 → 바로
   let m;
   if((m=u.match(/docs\.google\.com\/presentation\/d\/([\w-]+)/))) return {type:'frame', src:`https://docs.google.com/presentation/d/${m[1]}/embed?start=false&loop=false&delayms=60000`};
   if((m=u.match(/docs\.google\.com\/(document|spreadsheets)\/d\/([\w-]+)/))) return {type:'frame', src:`https://docs.google.com/${m[1]}/d/${m[2]}/preview`};
@@ -1508,7 +1509,7 @@ function fileViewer(files,key){
     stage=`<div class="mslides pagesv"><img src="${esc(src)}" referrerpolicy="no-referrer" alt="">
       ${p>0?`<button style="left:12px" onclick="S.fv['${k}']=${p-1};refreshViewer('${key}')">‹</button>`:''}
       ${p<PG.length-1?`<button style="right:12px" onclick="S.fv['${k}']=${p+1};refreshViewer('${key}')">›</button>`:''}
-      <span class="pg">${p+1} / ${PG.length}</span></div>`; }
+      <span class="pg">${p+1} / ${PG.length}${(S.auto[f.url]||{}).partial?` · 펼치는 중 (전체 ${(S.auto[f.url]||{}).total}장)`:''}</span></div>`; }
   else if(e.type==='frame') stage=`<iframe src="${esc(e.src)}" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>`;
   else if(e.type==='img') stage=`<img src="${esc(e.src)}" referrerpolicy="no-referrer" alt="">`;
   else stage=`<div class="nolink">${e.err?esc(e.err):'이 자료는 여기서 바로 볼 수 없어요'}<a class="btn small" style="background:#fff;color:var(--ink);text-decoration:none" href="${esc(f.url)}" target="_blank" rel="noopener">새 창에서 열기</a></div>`;
@@ -1551,21 +1552,54 @@ async function slideImg(node,W){
     const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.drawImage(im,0,0); return trimCanvas(c).toDataURL('image/jpeg',.9);
   }catch(e){ return url; } // 아이패드 사파리는 그림 그대로(SVG) 보여 줘요
 }
-async function pptxPages(buf,onp){
-  const lib=await loadPptxLib(), W=2000, host=document.createElement('div');
-  host.style.cssText=`position:fixed;left:-30000px;top:0;width:${W}px;pointer-events:none`; document.body.appendChild(host);
-  try{ const pv=lib.init(host,{width:W,height:Math.round(W*9/16),mode:'list'}); await pv.preview(buf);
-    await new Promise(r=>setTimeout(r,200));
-    let sl=[...host.querySelectorAll('.pptx-preview-slide-wrapper')]; const total=pv.slideCount||sl.length, out=[];
-    if(sl.length<total){ // 목록으로 다 안 그려졌으면 한 장씩 그려요
-      host.innerHTML=''; const p2=lib.init(host,{width:W,height:Math.round(W*9/16),mode:'slide'}); await p2.load(buf); sl=[];
-      for(let i=0;i<total;i++){ try{ p2.renderSingleSlide(i); await new Promise(r=>setTimeout(r,30)); const n=host.querySelector('.pptx-preview-slide-wrapper'); if(n){ const c=n.cloneNode(true); c.style.position='relative'; const keep=document.createElement('div'); keep.style.cssText=`position:fixed;left:-30000px;top:0;width:${W}px`; keep.appendChild(c); document.body.appendChild(keep); sl.push(c); } }catch(e){ console.warn('slide',i,e); } }
-    }
-    for(let i=0;i<sl.length;i++){ if(onp) onp(i+1,sl.length); try{ out.push(await slideImg(sl[i],W)); }catch(e){ console.warn(e); } if(!host.contains(sl[i])&&sl[i].parentNode) sl[i].parentNode.remove(); }
-    return out;
-  } finally { host.remove(); }
+// pptx(zip) 안에 슬라이드가 몇 장 들었는지 직접 세요 (ppt/slides/slideN.xml)
+function pptxCount(buf){
+  const b=new Uint8Array(buf), dv=new DataView(buf); let n=0;
+  let e=-1; for(let i=b.length-22;i>=Math.max(0,b.length-70000);i--){ if(dv.getUint32(i,true)===0x06054b50){ e=i; break; } }
+  if(e<0) return 0;
+  let p=dv.getUint32(e+16,true), cnt=dv.getUint16(e+10,true); const td=new TextDecoder();
+  for(let k=0;k<cnt&&p+46<b.length;k++){ if(dv.getUint32(p,true)!==0x02014b50) break;
+    const nl=dv.getUint16(p+28,true), xl=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true);
+    if(/^ppt\/slides\/slide\d+\.xml$/.test(td.decode(b.subarray(p+46,p+46+nl)))) n++; p+=46+nl+xl+cl; }
+  return n;
 }
-async function autoFetch(f,pid,msg){
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function pptxPages(buf,onp,onImg){
+  const lib=await loadPptxLib(), W=2000, H=Math.round(W*9/16), host=document.createElement('div'), want=pptxCount(buf);
+  host.style.cssText=`position:fixed;left:-30000px;top:0;width:${W}px;pointer-events:none`; document.body.appendChild(host);
+  const keepers=[];
+  try{ const pv=lib.init(host,{width:W,height:H,mode:'list'}); try{ await pv.preview(buf.slice(0)); }catch(e){ console.warn('list',e); }
+    const total=Math.max(want, pv.slideCount||0);
+    // 큰 파일은 슬라이드가 조금씩 붙어요 → 다 붙을 때까지(또는 더 안 늘 때까지) 기다려요
+    let last=-1, still=0; for(let t=0;t<120;t++){ const n=host.querySelectorAll('.pptx-preview-slide-wrapper').length; if(total&&n>=total) break; if(n===last){ if(++still>=8) break; } else { still=0; last=n; } if(onp) onp(n,total||n); await sleep(250); }
+    const got=[...host.querySelectorAll('.pptx-preview-slide-wrapper')], sl=got.slice();
+    if(total&&got.length<total){ // 모자라는 장은 한 장씩 따로 그려요
+      const h2=document.createElement('div'); h2.style.cssText=host.style.cssText; document.body.appendChild(h2); keepers.push(h2);
+      const p2=lib.init(h2,{width:W,height:H,mode:'slide'}); try{ await p2.load(buf.slice(0)); }catch(e){ console.warn('load',e); }
+      for(let i=got.length;i<total;i++){ try{ h2.innerHTML=''; p2.renderSingleSlide(i); await sleep(120);
+        const n=h2.querySelector('.pptx-preview-slide-wrapper'); if(n){ const c=n.cloneNode(true); c.style.position='relative'; const k=document.createElement('div'); k.style.cssText=`position:fixed;left:-30000px;top:0;width:${W}px`; k.appendChild(c); document.body.appendChild(k); keepers.push(k); sl.push(c); } }catch(e){ console.warn('slide',i,e); } }
+    }
+    const out=[]; for(let i=0;i<sl.length;i++){ if(onp) onp(i+1,sl.length); try{ const src=await slideImg(sl[i],W); out.push(src); if(onImg) onImg(out.length-1,src,sl.length); }catch(e){ console.warn(e); } }
+    return out;
+  } finally { host.remove(); keepers.forEach(k=>k.remove()); }
+}
+// 펼친 장 사진을 드라이브에 저장 → 다음부터는 누구든 바로 봐요
+async function savePics(did,name,pages){
+  if(!did||DEMO||!pages.length||!pages.every(p=>/^data:image\/jpeg/.test(p))) return;
+  const owner=S.owner||(S.owner=Math.random().toString(36).slice(2));
+  let i=0;
+  while(i<pages.length){ const batch=[]; let sz=0;
+    while(i<pages.length&&batch.length<10&&(!batch.length||sz<3e6)){ const d=pages[i].split(',')[1]; batch.push(d); sz+=d.length; i++; }
+    let j; try{ j=await api('savePages',{id:did,name:name||'자료',from:i-batch.length,total:pages.length,owner,pages:batch}); }catch(e){ console.warn('savePages',e); return; }
+    if(j.busy||j.skip) return;
+    if(j.done&&j.pages){ for(const ff of allFiles()) if(ff&&RAW[ff.url]&&RAW[ff.url].id===did) ff.pics=j.pages; }
+  }
+}
+function allFiles(){ const d=D(); return [].concat(...(d.books||[]).map(b=>b.files||[]),...(d.meetings||[]).map(m=>m.files||[]),...(d.outings||[]).map(o=>o.files||[])); }
+// 장이 하나씩 펼쳐질 때마다 S.auto에 이어 붙여요 (첫 장부터 바로 보이게)
+function pageSink(u,onPage){ const arr=[]; let tot=0; return (i,src,n)=>{ arr[i]=src; tot=n; let c=0; while(arr[c]) c++; S.auto[u]={pages:arr.slice(0,c), partial:c<n, total:n}; if(onPage) onPage(c,n); }; }
+const CHUNK=8*1024*1024;
+async function autoFetch(f,pid,msg,onPage){
   const u=f.url, nm=f.name||''; msg=msg||(()=>{});
   const isPptx=/\.pptx(\?|$)/i.test(u)||/\.pptx$/i.test(nm), isPdf=/\.pdf(\?|$)/i.test(u)||/\.pdf$/i.test(nm);
   try{
@@ -1573,22 +1607,25 @@ async function autoFetch(f,pid,msg){
     const q='&url='+encodeURIComponent(u)+'&name='+encodeURIComponent(nm||'자료')+'&pid='+encodeURIComponent(pid);
     if(isPptx||isPdf){
       msg('자료를 받아 오는 중이에요…');
-      const parts=[]; let off=0, size=1, mime='', fname=nm, did='';
-      while(off<size){ const j=await (await fetch(API_URL+'?action=raw&off='+off+q)).json(); if(!j.ok) throw new Error(j.error||'자료를 받지 못했어요');
-        const ch=b64Bytes(j.data); parts.push(ch); size=j.size||ch.length; mime=j.mime||mime; fname=j.name||fname; did=j.id||did; off+=ch.length; if(!ch.length) break;
-        if(size>8e6) msg(`자료를 받아 오는 중이에요… ${Math.round(off/1048576)} / ${Math.round(size/1048576)}MB`); }
-      const bytes=new Uint8Array(off); { let o=0; for(const c of parts){ bytes.set(c,o); o+=c.length; } }
+      const get=async off=>{ for(let t=0;t<3;t++){ try{ const j=await (await fetch(API_URL+'?action=raw&off='+off+q)).json(); if(!j.ok) throw new Error(j.error||'자료를 받지 못했어요'); return j; }catch(e){ if(t===2||/MB|만료|열 수 없/.test(e.message)) throw e; await sleep(800); } } };
+      const j0=await get(0), first=b64Bytes(j0.data), size=j0.size||first.length, mime=j0.mime||'', fname=j0.name||nm, did=j0.id||'';
+      const bytes=new Uint8Array(size); bytes.set(first,0); let done=first.length;
+      const offs=[]; for(let o=first.length;o<size;o+=CHUNK) offs.push(o);
+      const show=()=>{ if(size>CHUNK) msg(`자료를 받아 오는 중이에요… ${Math.round(done/1048576)} / ${Math.round(size/1048576)}MB`); }; show();
+      // 나머지 조각은 3개씩 한꺼번에 받아요
+      let k=0; await Promise.all([0,1,2].map(async()=>{ while(k<offs.length){ const o=offs[k++]; const j=await get(o), c=b64Bytes(j.data); bytes.set(c.subarray(0,Math.min(c.length,size-o)),o); done+=c.length; show(); } }));
       RAW[u]={blob:new Blob([bytes],{type:mime||'application/octet-stream'}), name:fname||nm||'자료', id:did};
-      const pages=isPptx ? await pptxPages(bytes.buffer,(i,n)=>msg(`슬라이드를 펼치는 중이에요… ${i} / ${n}`))
-                         : (await pdfPages({name:nm||'자료.pdf', arrayBuffer:async()=>bytes.buffer}, 150, .86, (i,n)=>msg(`한 장씩 펼치는 중이에요… ${i} / ${n}`))).map(x=>x.src);
+      const sink=pageSink(u,onPage);
+      const pages=isPptx ? await pptxPages(bytes.buffer,(i,n)=>msg(`슬라이드를 펼치는 중이에요… ${i} / ${n}`),sink)
+                         : (await pdfPages({name:nm||'자료.pdf', arrayBuffer:async()=>bytes.buffer.slice(0)}, 150, .86, (i,n)=>msg(`한 장씩 펼치는 중이에요… ${i} / ${n}`),sink)).map(x=>x.src);
       if(!pages.length) throw new Error('펼칠 장이 없어요');
-      S.auto[u]={pages}; return;
+      S.auto[u]={pages}; savePics(did,fname||nm,pages); return;
     }
     if(!embedOf(f).frameOnly){ // 옛 .ppt · 워드 → PDF로 바꿔서
       try{ msg('PDF로 바꾸는 중이에요…');
         const j=await (await fetch(API_URL+'?action=pdf'+q)).json(); if(!j.ok) throw new Error(j.error||'');
-        const bytes=b64Bytes(j.data), imgs=await pdfPages({name:'자료.pdf', arrayBuffer:async()=>bytes.buffer}, 150, .86, (i,n)=>msg(`한 장씩 펼치는 중이에요… ${i} / ${n}`));
-        if(imgs.length){ S.auto[u]={pages:imgs.map(x=>x.src)}; return; }
+        const bytes=b64Bytes(j.data), imgs=await pdfPages({name:'자료.pdf', arrayBuffer:async()=>bytes.buffer}, 150, .86, (i,n)=>msg(`한 장씩 펼치는 중이에요… ${i} / ${n}`), pageSink(u,onPage));
+        if(imgs.length){ const pg=imgs.map(x=>x.src); S.auto[u]={pages:pg}; if(j.src||j.id) savePics(j.src||j.id,nm,pg); return; }
       }catch(err){ console.warn(err); }
     }
     const j=await (await fetch(API_URL+'?action=open'+q)).json(); if(!j.ok) throw new Error(j.error||'열지 못했어요');
@@ -1597,7 +1634,7 @@ async function autoFetch(f,pid,msg){
 }
 async function autoLoad(key,f){
   const u=f.url; if(_autoBusy[u]) return; _autoBusy[u]=1;
-  await autoFetch(f,key.slice(2),t=>setAutoMsg(key,t));
+  let lastR=0; await autoFetch(f,key.slice(2),t=>setAutoMsg(key,t),(c,n)=>{ const now=Date.now(); if(c===1||now-lastR>1500){ lastR=now; refreshViewer(key); } });
   delete _autoBusy[u]; refreshViewer(key);
 }
 function refreshViewer(key){
@@ -2498,13 +2535,13 @@ function loadPdfJs(){
     s.onload=()=>{ window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; res(window.pdfjsLib); }; s.onerror=()=>{ _pdfjs=null; rej(new Error('PDF 도구를 불러오지 못했어요')); }; document.head.appendChild(s); });
   return _pdfjs;
 }
-async function pdfPages(file,max,q,onp){
+async function pdfPages(file,max,q,onp,onImg){
   try{
     const lib=await loadPdfJs(); const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;
     const out=[]; const n=Math.min(doc.numPages,max||15);
     for(let i=1;i<=n;i++){ if(onp) onp(i,n); const pg=await doc.getPage(i); const v=pg.getViewport({scale:1}); const sc=Math.min(3,(q?1600:1100)/v.width); const vp=pg.getViewport({scale:sc});
       const c=document.createElement('canvas'); c.width=vp.width; c.height=vp.height; await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
-      out.push({name:`${file.name.replace(/\.pdf$/i,'')}-${i}.jpg`, mime:'image/jpeg', data:c.toDataURL('image/jpeg',.82).split(',')[1], src:c.toDataURL('image/jpeg',q||.6)}); }
+      const src=c.toDataURL('image/jpeg',q||.6); out.push({name:`${file.name.replace(/\.pdf$/i,'')}-${i}.jpg`, mime:'image/jpeg', data:onImg?'':c.toDataURL('image/jpeg',.82).split(',')[1], src}); if(onImg) onImg(i-1,src,n); }
     return out;
   }catch(e){ return []; }
 }
@@ -2512,7 +2549,7 @@ async function pdfPages(file,max,q,onp){
 function lessonSlides(b){
   const sl=[{t:'cover',b}];
   (b.files||[]).forEach(f=>{
-    const ap=(S.auto&&S.auto[f.url]&&S.auto[f.url].pages)||[], PG=(f.pages&&f.pages.length)?f.pages:ap;
+    const ap=(S.auto&&S.auto[f.url]&&S.auto[f.url].pages)||[], PG=(f.pics&&f.pics.length)?f.pics:ap.length?ap:(f.pages||[]);
     if(PG.length) PG.forEach((p,i)=>sl.push({t:'img',src:typeof p==='string'&&p.startsWith('data:')?p:`https://lh3.googleusercontent.com/d/${p}=w2400`,cap:`${plain(f.name).replace(/^\[[^\]]+\]\s*/,'')} · ${i+1}쪽`}));
     else if(f.slides) f.slides.forEach((s,i)=>sl.push({t:'mock',s,cap:`${f.name} · ${i+1}쪽`}));
     else if(f.url) sl.push({t:'frame',f,cap:f.name});
@@ -2562,7 +2599,9 @@ function startLesson(bid,custom){
   lvBind(el.querySelector('#lvStage')); lvShow(); lvFull(true);
   // PPT·PDF는 책방 안에서 장마다 펼쳐 넣어요
   (b.files||[]).filter(f=>f.url&&embedOf(f).type==='auto'&&!(S.auto[f.url])).forEach(async f=>{
-    if(_autoBusy[f.url]) return; _autoBusy[f.url]=1; await autoFetch(f,b.id,t=>{ const n=document.querySelector('.lv-loading'); if(n) n.textContent=t; }); delete _autoBusy[f.url];
+    if(_autoBusy[f.url]) return; _autoBusy[f.url]=1;
+    const relay=()=>{ if(LV.b===b&&document.querySelector('.lv')){ const cur=LV.slides[LV.i]; LV.slides=lessonSlides(b); const k=LV.slides.findIndex(x=>x===cur||(x.cap&&cur&&x.cap===cur.cap)); if(k>=0&&k!==LV.i){ LV.i=k; } else if(k<0){ LV.i=Math.min(LV.i,LV.slides.length-1); lvShow(); } if(LV.thumbs) lvThumbs(); } };
+    let lastR=0, firstShown=false; await autoFetch(f,b.id,t=>{ const n=document.querySelector('.lv-loading'); if(n) n.textContent=t; },(c,n)=>{ const now=Date.now(); if(!firstShown||now-lastR>1500){ firstShown=true; lastR=now; relay(); } }); delete _autoBusy[f.url];
     if(LV.b===b&&document.querySelector('.lv')){ const cur=LV.slides[LV.i]; LV.slides=lessonSlides(b); const k=LV.slides.findIndex(x=>x===cur||(x.cap&&cur&&x.cap===cur.cap)); if(k>=0) LV.i=k; LV.i=Math.min(LV.i,LV.slides.length-1); lvShow(); }
   });
 }
