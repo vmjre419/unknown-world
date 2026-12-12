@@ -932,6 +932,13 @@ body.classmode .signrow{padding-top:10px;padding-bottom:8px}
 .cv-count{font-size:14px;color:var(--ink2);white-space:nowrap}
 @media (max-width:640px){ .cv-row{flex-wrap:wrap} .cv-sort{flex:1} }
 :root{--spz:1.3}
+.vkov{position:fixed;inset:0;z-index:9999;background:rgba(40,28,18,.55);display:grid;place-items:center;padding:20px}.vkcard{background:#fbf6ee;border-radius:20px;max-width:440px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.vmbar{height:12px;border-radius:99px;background:#efe3d0;overflow:hidden;margin:12px 0 6px}.vmbar i{display:block;height:100%;width:0;background:#c8553d;transition:width .3s}
+.vmlog{max-height:220px;overflow:auto;font-size:13px;color:#6a5a48;padding-left:20px;margin:8px 0 14px}
+.fview .presentp{background:linear-gradient(160deg,#3b2c20,#2a1f17);gap:14px}.fview .presentp .pcov{filter:drop-shadow(0 10px 14px rgba(0,0,0,.4))}
+.presentb{font-size:19px;padding:14px 26px;border-radius:999px;background:#c8553d;color:#fff;border:0;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.25)}.presentb:hover{background:#b0452f}
+.fview .presentp small{color:#d9c9b4}.fview .presentp .insite{color:#bba78f;font-size:12.5px;text-decoration:underline;cursor:pointer;margin-top:4px}
+.cvpick{display:flex;flex-direction:column;gap:12px;align-items:stretch;min-width:min(440px,86vw)}.cvpick .presentb{text-align:left}.cvpick .ghost{margin-top:6px}
 .cab2 .spine span{font-size:calc(13px * var(--spz))}.cab2 .spine.multi span{font-size:calc(12px * var(--spz))}
 .cab2 .spine small{font-size:calc(9.5px * var(--spz));max-height:calc(56px * var(--spz))}.cab2 .spine em{font-size:calc(9px * var(--spz))}
 .cab2 .row{min-height:calc(200px * var(--spz))}
@@ -1022,7 +1029,7 @@ const IMGD={sh_post:[3,120],sh_top:[1400,285],sh_plank:[1100,45],sh_bot:[1400,78
 /* ============================================================
    앱스 스크립트 웹 앱 주소를 넣으세요 (비워 두면 미리보기 모드)
    ============================================================ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbyva-uPh5zw4Iqk_RR1yIkA8RnutQikCiJDzDndh4VP9yqvLP727_L13ajRjERlQKM/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwovf6hSaJv5ltmDqUQHKy0q8_-G_3QTiy0AR2_mGAid2NFX_EDV-GUz309ql4xHMo/exec';
 // 책·모임은 노션에서 정리하고, 사이트에서는 보고 기록(책갈피·생각·질문·사진)만 남겨요. 사이트에서도 책을 올리게 하려면 false로.
 const BOOKS_IN_NOTION = false; // 누구나 사이트에서 책·발제를 넣을 수 있어요 (노션에 바로 들어가요)
 
@@ -1227,7 +1234,7 @@ function viewHome(){
       ${todayBoard()}
     </div>
     <div class="news"><i class="im im-mug mug"></i>
-      <h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">책방에 쌓인 것들 <button class="btn small" onclick="busy(true,'새 기록을 가져오는 중…');load(true).then(()=>{busy(false);toast('최신 기록으로 바꿨어요')})">↻ 새로 불러오기</button> <button class="btn small" title="노션의 PPT 자료를 그림책별 장 사진으로 정리해요 (10분 안에 시작, 밤 3시마다 자동)" onclick="scenesKick()">🖼 자료 사진 정리</button></h3>
+      <h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">책방에 쌓인 것들 <button class="btn small" onclick="busy(true,'새 기록을 가져오는 중…');load(true).then(()=>{busy(false);toast('최신 기록으로 바꿨어요')})">↻ 새로 불러오기</button> <button class="btn small" title="노션의 PPT 자료를 그림책별 장 사진으로 정리해요 (10분 안에 시작, 밤 3시마다 자동)" onclick="scenesKick()">🖼 자료 사진 정리</button> <button class="btn small" title="노션의 PPT·PDF를 잠가서 깃허브 금고로 옮겨요. 옮긴 자료는 바로 열려요 (새 자료만 골라서 옮겨요)" onclick="vaultMigrate()">🔒 금고로 옮기기</button></h3>
       <div class="stat">
         <div><i class="im im-seal_gold"></i><b>${d.books.length}</b>권의 그림책</div>
         <div><i class="im im-seal_green"></i><b>${d.meetings.length}</b>번의 발제</div>
@@ -1478,6 +1485,7 @@ function embedOf(f){
   if(ar&&ar.pages&&ar.pages.length) return {type:'pages', pages:ar.pages};
   if(ar&&ar.frame) return {type:'frame', src:ar.frame};
   if(ar&&ar.err) return {type:'link', err:ar.err};
+  if(f.vault) return {type:'vault'}; // 🔒 금고(깃허브)에 잠가 둔 자료 → 바로 받아서 풀어요
   if(f.pics&&f.pics.length) return {type:'pages', pages:f.pics}; // 한 번 펼쳐서 드라이브에 저장해 둔 장 사진 → 바로
   let m;
   if((m=u.match(/docs\.google\.com\/presentation\/d\/([\w-]+)/))) return {type:'frame', src:`https://docs.google.com/presentation/d/${m[1]}/embed?start=false&loop=false&delayms=60000`};
@@ -1490,6 +1498,7 @@ function embedOf(f){
   const nm=f.name||'', isDoc=/\.(pptx?|key|pdf|docx?|xlsx?|hwpx?)(\?|$)/i.test(u)||/\.(pptx?|key|pdf|docx?|xlsx?|hwpx?)$/i.test(nm);
   const notionFile=/amazonaws\.com|notion(usercontent|-static)?\.(so|com)/.test(u);
   // PPT·PDF·워드는 PDF로 받아서 책방 안에서 직접 장마다 그려요 (그림책 게임처럼). 한글·엑셀은 드라이브 보기로
+  if(/\.(pptx?|key|pdf)(\?|$)/i.test(u)||/\.(pptx?|key|pdf)$/i.test(nm)||/docs\.google\.com\/presentation/.test(u)){ if(!(S.inSite&&S.inSite[u])) return {type:'present', pdf:/\.pdf(\?|$)/i.test(u)||/\.pdf$/i.test(nm)}; }
   if(/\.(pptx?|key|pdf|docx?)(\?|$)/i.test(u)||/\.(pptx?|key|pdf|docx?)$/i.test(nm)){ if(notionFile||(id&&/drive\.google\.com/.test(u))) return {type:'auto'}; }
   if(isDoc&&notionFile) return {type:'auto', frameOnly:true};
   if(id && /drive\.google\.com/.test(u)) return {type:'frame', src:`https://drive.google.com/file/d/${id}/preview`};
@@ -1504,6 +1513,8 @@ function fileViewer(files,key){
       ${p>0?`<button style="left:12px" onclick="S.fv['${k}']=${p-1};refreshViewer('${key}')">‹</button>`:''}
       ${p<f.slides.length-1?`<button style="right:12px" onclick="S.fv['${k}']=${p+1};refreshViewer('${key}')">›</button>`:''}
       <span class="pg">${p+1} / ${f.slides.length}</span></div>`; }
+  else if(e.type==='vault'){ stage=`<div class="nolink loadingf"><span class="spin"></span><span class="amsg">🔒 금고에서 꺼내는 중이에요…</span></div>`; setTimeout(()=>autoLoad(key,f),0); }
+  else if(e.type==='present'){ const pid=key.slice(2); stage=`<div class="nolink presentp">${coverOfKey(key)}<button class="btn presentb" onclick="presentFile(${jsq(f.url)},${jsq(f.name||'자료')},'${pid}')">${e.pdf?'📄 크게 보기':'▶ 구글 슬라이드로 발표하기'}</button><small>${e.pdf?'드라이브 보기로 새 탭에서 열려요':'새 탭에서 바로 발표 화면(전체화면)으로 열려요'}</small><a class="insite" onclick="S.inSite=S.inSite||{};S.inSite[${jsq(f.url)}]=1;refreshViewer('${key}')">책방 안에서 펼쳐 보기 (오래 걸려요)</a></div>`; }
   else if(e.type==='auto'){ stage=`<div class="nolink loadingf"><span class="spin"></span>자료를 책방 안에 펼치는 중이에요…<small>처음 한 번만 조금 걸려요.</small></div>`; setTimeout(()=>autoLoad(key,f),0); }
   else if(e.type==='pages'){ const PG=e.pages, k=key+'_s', p=Math.min(S.fv[k]||0,PG.length-1), pg=PG[p], src=typeof pg==='string'&&(pg.startsWith('data:')||pg.startsWith('http'))?pg:`https://lh3.googleusercontent.com/d/${pg}=w1600`;
     stage=`<div class="mslides pagesv"><img src="${esc(src)}" referrerpolicy="no-referrer" alt="">
@@ -1602,6 +1613,7 @@ function allFiles(){ const d=D(); return [].concat(...(d.books||[]).map(b=>b.fil
 function pageSink(u,onPage){ const arr=[]; let tot=0; return (i,src,n)=>{ arr[i]=src; tot=n; let c=0; while(arr[c]) c++; S.auto[u]={pages:arr.slice(0,c), partial:c<n, total:n}; if(onPage) onPage(c,n); }; }
 const CHUNK=8*1024*1024;
 async function autoFetch(f,pid,msg,onPage){
+  if(f.vault) return vaultFetch(f,msg,onPage);
   const u=f.url, nm=f.name||''; msg=msg||(()=>{});
   const isPptx=/\.pptx(\?|$)/i.test(u)||/\.pptx$/i.test(nm), isPdf=/\.pdf(\?|$)/i.test(u)||/\.pdf$/i.test(nm);
   try{
@@ -1621,7 +1633,7 @@ async function autoFetch(f,pid,msg,onPage){
       const pages=isPptx ? await pptxPages(bytes.buffer,(i,n)=>msg(`슬라이드를 펼치는 중이에요… ${i} / ${n}`),sink)
                          : (await pdfPages({name:nm||'자료.pdf', arrayBuffer:async()=>bytes.buffer.slice(0)}, 150, .86, (i,n)=>msg(`한 장씩 펼치는 중이에요… ${i} / ${n}`),sink)).map(x=>x.src);
       if(!pages.length) throw new Error('펼칠 장이 없어요');
-      S.auto[u]={pages}; savePics(did,fname||nm,pages,pid); return;
+      S.auto[u]={pages}; return;
     }
     if(!embedOf(f).frameOnly){ // 옛 .ppt · 워드 → PDF로 바꿔서
       try{ msg('PDF로 바꾸는 중이에요…');
@@ -2562,6 +2574,129 @@ function lessonSlides(b){
 const LV={};
 const PV={};
 // 자료 내려받기: 이미 받아 둔 파일이면 바로, 드라이브 파일이면 드라이브 내려받기, 노션 파일이면 그 주소로
+// ===================== 🔒 자료 금고 (깃허브) =====================
+// 파일은 각자의 기기에서 '열쇠 문장'으로 잠가서(AES-256) 깃허브에 올려요. 깃허브에는 풀 수 없는 조각만 있어요.
+// 열쇠는 기기마다 한 번만 넣으면 기억해요. 열쇠 문장은 우리끼리만 알고 있어야 해요.
+const VPART=10*1024*1024, VSALT='mijibook-vault-v1';
+let _vkey=null;
+function vbase(){ return (D().vaultBase||''); }
+async function deriveKey(phrase){
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(phrase.normalize('NFC').trim()),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode(VSALT),iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+}
+async function vEncrypt(buf,key){ const iv=crypto.getRandomValues(new Uint8Array(12)), ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,buf)); const out=new Uint8Array(3+12+ct.length); out.set([77,74,49]); out.set(iv,3); out.set(ct,15); return out; }
+async function vDecrypt(bytes,key){ if(bytes[0]!==77||bytes[1]!==74||bytes[2]!==49) throw new Error('금고 파일이 아니에요'); return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(3,15)},key,bytes.subarray(15))); }
+function bytesB64(u8){ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s); }
+// 열쇠 꺼내기: 기기에 기억된 게 있으면 그걸, 없으면 물어봐요
+async function vaultKey(){
+  if(_vkey) return _vkey;
+  try{ const raw=localStorage.getItem('mj_vkey'); if(raw){ _vkey=await crypto.subtle.importKey('raw',b64Bytes(raw),{name:'AES-GCM'},true,['encrypt','decrypt']); return _vkey; } }catch(e){}
+  if(window._vkP) return window._vkP;
+  return window._vkP=new Promise((res,rej)=>{
+    window._vkRes=k=>{ window._vkP=null; res(k); }; window._vkRej=e=>{ window._vkP=null; rej(e); };
+    const ov=document.createElement('div'); ov.className='vkov'; document.body.appendChild(ov);
+    ov.innerHTML=(`<div class="mbody vkcard"><h2>🔒 금고 열쇠</h2><p class="sub">우리끼리 정한 <b>열쇠 문장</b>을 넣어 주세요. 이 기기에서는 한 번만 넣으면 돼요.</p>
+      <input id="vkin" type="password" placeholder="열쇠 문장" style="width:100%;font-size:18px;padding:12px;border-radius:12px;border:1px solid #d8c8b0" onkeydown="if(event.key==='Enter')vaultKeySubmit()">
+      <label style="display:block;margin:8px 0 14px;font-size:13px;color:#8a7a66"><input type="checkbox" onchange="document.getElementById('vkin').type=this.checked?'text':'password'"> 글자 보이기</label>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" onclick="document.querySelector('.vkov')?.remove();window._vkRej&&window._vkRej(new Error('열쇠를 넣지 않았어요'))">취소</button><button class="btn" onclick="vaultKeySubmit()">열기</button></div>
+      <p id="vkmsg" class="sub" style="margin-top:10px"></p></div>`);
+    setTimeout(()=>document.getElementById('vkin')?.focus(),50);
+  });
+}
+async function vaultKeySubmit(){
+  const ph=(document.getElementById('vkin')||{}).value||'', msg=document.getElementById('vkmsg'); if(ph.trim().length<6){ msg.textContent='6글자 이상으로 해 주세요.'; return; }
+  msg.textContent='확인하는 중…';
+  try{
+    const key=await deriveKey(ph), base=vbase(); if(!base) throw new Error('앱스 스크립트에 깃허브 저장소(GITHUB_REPO)가 아직 없어요');
+    const r=await fetch(base+'vault/check.mj?t='+Date.now(),{cache:'no-store'});
+    if(r.ok){ const t=new TextDecoder().decode(await vDecrypt(new Uint8Array(await r.arrayBuffer()),key).catch(()=>{ throw new Error('열쇠 문장이 달라요'); })); if(t!=='mijibook-ok') throw new Error('열쇠 문장이 달라요'); }
+    else if(r.status===404){ if(!confirm('아직 정한 열쇠가 없어요.\n이 문장을 우리 모임의 열쇠로 정할까요?\n(잊어버리면 금고 자료를 열 수 없어요. 꼭 따로 적어 두세요)')){ msg.textContent=''; return; }
+      const enc=await vEncrypt(new TextEncoder().encode('mijibook-ok'),key); await api('vaultPut',{path:'vault/check.mj',data:bytesB64(enc)}); }
+    else throw new Error('금고를 확인하지 못했어요 ('+r.status+')');
+    try{ localStorage.setItem('mj_vkey',bytesB64(new Uint8Array(await crypto.subtle.exportKey('raw',key)))); }catch(e){}
+    _vkey=key; document.querySelector('.vkov')?.remove(); window._vkRes&&window._vkRes(key);
+  }catch(e){ msg.textContent=e.message; }
+}
+function vaultForget(){ try{ localStorage.removeItem('mj_vkey'); }catch(e){} _vkey=null; toast('이 기기에서 금고 열쇠를 지웠어요'); }
+function vparse(v){ const [path,q]=String(v).split('?'), o=Object.fromEntries(new URLSearchParams(q||'')); return {id:path.replace(/^vault\//,''), n:+o.n||1, t:o.t||'pdf', s:+o.s||0}; }
+// 금고에서 꺼내기: 조각을 4개씩 한꺼번에 받고(한 번 받은 건 기기에 보관), 열쇠로 풀어서 펼쳐요
+async function vaultFetch(f,msg,onPage){
+  const u=f.url; msg=msg||(()=>{});
+  try{
+    const key=await vaultKey(), v=vparse(f.vault), base=vbase(), parts=new Array(v.n); let got=0;
+    let cache=null; try{ cache=await caches.open('mj-vault'); }catch(e){}
+    msg('🔒 금고에서 꺼내는 중이에요…');
+    let k=0; await Promise.all([0,1,2,3].map(async()=>{ while(k<v.n){ const i=k++, url=base+'vault/'+v.id+'.'+i;
+      let r=cache&&await cache.match(url); if(!r){ r=await fetch(url); if(!r.ok) throw new Error('금고 조각을 받지 못했어요 ('+r.status+')'); if(cache) try{ await cache.put(url,r.clone()); }catch(e){} }
+      parts[i]=new Uint8Array(await r.arrayBuffer()); got++; if(v.n>1) msg(`🔒 금고에서 꺼내는 중이에요… ${got} / ${v.n}`); } }));
+    const all=new Uint8Array(parts.reduce((a,p)=>a+p.length,0)); let o=0; for(const p of parts){ all.set(p,o); o+=p.length; }
+    msg('🔑 여는 중이에요…');
+    let plainB; try{ plainB=await vDecrypt(all,key); }catch(e){ if(e.name==='OperationError'){ vaultForget(); throw new Error('열쇠가 맞지 않아요. 다시 열면 열쇠를 물어볼게요'); } throw e; }
+    const nm=String(f.name||'자료').replace(/\.(pptx?|key)$/i,v.t==='pdf'?'.pdf':'.$1');
+    RAW[u]={blob:new Blob([plainB],{type:v.t==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.presentationml.presentation'}),name:nm};
+    const sink=pageSink(u,onPage);
+    const pages=v.t==='pdf' ? (await pdfPages({name:nm,arrayBuffer:async()=>plainB.buffer.slice(0)},300,.86,(i,n)=>msg(`한 장씩 펼치는 중이에요… ${i} / ${n}`),sink)).map(x=>x.src)
+                            : await pptxPages(plainB.buffer,(i,n)=>msg(`슬라이드를 펼치는 중이에요… ${i} / ${n}`),sink);
+    if(!pages.length) throw new Error('펼칠 장이 없어요');
+    S.auto[u]={pages};
+  }catch(e){ S.auto[u]={err:e.message}; }
+}
+// 금고로 옮기기: 아직 금고에 없는 PPT·PDF를 하나씩 (PPT는 PDF로 바꿔서 → 가장 빨리 열려요). 노션은 그대로예요
+function vaultTodo(){ const out=[]; const add=(pid,f)=>{ if(f&&f.url&&!f.vault&&/\.(pptx?|pdf)$/i.test(f.name||'')) out.push({pid,f}); };
+  (D().books||[]).forEach(b=>(b.files||[]).forEach(f=>add(b.id,f))); (D().meetings||[]).forEach(m=>(m.files||[]).forEach(f=>add(m.id,f))); return out; }
+let _vmStop=false;
+async function vaultMigrate(){
+  if(DEMO) return toast('미리보기 모드에서는 옮길 수 없어요');
+  let key; try{ key=await vaultKey(); }catch(e){ return toast(e.message); }
+  const todo=vaultTodo(); if(!todo.length) return toast('모든 PPT·PDF가 이미 금고에 있어요 👍');
+  _vmStop=false;
+  openModal(`<div class="mbody"><h2>🔒 금고로 옮기기</h2><p class="sub">아직 금고에 없는 자료 <b>${todo.length}개</b>를 옮겨요. 노션 원본은 그대로예요.<br>창을 닫지 말고 기다려 주세요. 컴퓨터에서 하면 빨라요.</p>
+    <div class="vmbar"><i id="vmfill"></i></div><p id="vmnow" class="sub"></p><ol id="vmlog" class="vmlog"></ol>
+    <div style="text-align:right"><button class="btn ghost" onclick="_vmStop=true;this.textContent='이번 자료까지만 하고 멈출게요'">멈추기</button></div></div>`);
+  const log=(t)=>{ const l=document.getElementById('vmlog'); if(l){ l.insertAdjacentHTML('afterbegin',`<li>${esc(t)}</li>`); } };
+  const now=(t)=>{ const n=document.getElementById('vmnow'); if(n) n.textContent=t; };
+  let ok=0, fail=0;
+  for(let i=0;i<todo.length&&!_vmStop;i++){
+    const {pid,f}=todo[i], fill=document.getElementById('vmfill'); if(fill) fill.style.width=Math.round(i/todo.length*100)+'%';
+    const label=`${i+1}/${todo.length} · ${f.name}`;
+    try{
+      const isPdf=/\.pdf$/i.test(f.name||'');
+      // 1) 원본 받기 (PPT는 드라이브에서 PDF로 바꿔서)
+      now(label+' — 받는 중…');
+      const q='&url='+encodeURIComponent(f.url)+'&name='+encodeURIComponent(f.name||'자료')+'&pid='+encodeURIComponent(pid)+(isPdf?'':'&pdf=1');
+      const get=async off=>{ for(let t=0;t<3;t++){ try{ const j=await (await fetch(API_URL+'?action=raw&off='+off+q)).json(); if(!j.ok) throw new Error(j.error||'받지 못했어요'); return j; }catch(e){ if(t===2||/MB|바꾸지/.test(e.message)) throw e; await sleep(1000); } } };
+      const j0=await get(0), first=b64Bytes(j0.data), size=j0.size||first.length, bytes=new Uint8Array(size); bytes.set(first,0);
+      const offs=[]; for(let o=first.length;o<size;o+=CHUNK) offs.push(o);
+      let kk=0, done=first.length; await Promise.all([0,1,2].map(async()=>{ while(kk<offs.length){ const o=offs[kk++], c=b64Bytes((await get(o)).data); bytes.set(c.subarray(0,Math.min(c.length,size-o)),o); done+=c.length; now(`${label} — 받는 중… ${Math.round(done/1048576)}/${Math.round(size/1048576)}MB`); } }));
+      // 2) 잠그기
+      now(label+' — 잠그는 중…'); const enc=await vEncrypt(bytes,key);
+      // 3) 조각으로 나눠 깃허브에 올리기
+      const id=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>x.toString(16).padStart(2,'0')).join(''), n=Math.ceil(enc.length/VPART);
+      for(let p=0;p<n;p++){ now(`${label} — 금고에 넣는 중… ${p+1}/${n}`); await api('vaultPut',{path:`vault/${id}.${p}`,data:bytesB64(enc.subarray(p*VPART,(p+1)*VPART))}); }
+      const vurl=`vault/${id}?n=${n}&t=pdf&s=${size}`;
+      await api('vaultMap',{pid,name:f.name,url:vurl}); f.vault=vurl; ok++; log('✅ '+f.name);
+    }catch(e){ fail++; log('⚠️ '+f.name+' — '+e.message); }
+  }
+  const fill=document.getElementById('vmfill'); if(fill) fill.style.width='100%';
+  now(`끝났어요 · 옮김 ${ok}개${fail?` · 못 옮김 ${fail}개 (다시 누르면 못 옮긴 것만 다시 해요)`:''}${_vmStop?' · 멈췄어요':''}`);
+}
+// ▶ 발표하기: 구글 슬라이드 '발표 모드'를 새 탭으로 (없으면 그 자리에서 바꿔서). PDF는 드라이브 보기로
+const SLD={};
+function coverOfKey(key){ const b=bookById(key.slice(2)); return b?`<span class="pcov">${coverHTML(b,110)}</span>`:''; }
+function fileByUrl(u){ return allFiles().find(x=>x&&x.url===u); }
+function presentUrl(r){ return r.slides?`https://docs.google.com/presentation/d/${r.slides}/present`:`https://drive.google.com/file/d/${r.view}/view`; }
+function presentFile(u,name,pid){
+  const ff=fileByUrl(u)||{}, known=SLD[u]||(ff.slides?{slides:ff.slides}:null);
+  if(known) return void window.open(presentUrl(known),'_blank');
+  if(DEMO||!API_URL) return void window.open(u,'_blank','noopener');
+  const bk=bookById(pid), mt=!bk&&(D().meetings||[]).find(m=>m.id===pid);
+  const w=window.open('about:blank','_blank');
+  if(w) try{ w.document.write('<body style="margin:0;display:grid;place-items:center;height:100vh;font:20px sans-serif;color:#555;background:#faf6ef"><div style="text-align:center">구글 슬라이드로 여는 중이에요…<br><small style="font-size:14px;color:#999">처음 여는 자료는 바꾸느라 10~30초 걸려요. 다음부터는 바로 열려요.</small></div></body>'); }catch(e){}
+  fetch(API_URL+'?action=slides&url='+encodeURIComponent(u)+'&name='+encodeURIComponent(name||'자료')+'&pid='+encodeURIComponent(pid||'')+'&title='+encodeURIComponent((bk||mt||{}).title||'기타')+'&kind='+(mt?'meeting':'book'))
+    .then(r=>r.json()).then(j=>{ if(!j.ok||!(j.slides||j.view)) throw new Error(j.error||'열지 못했어요');
+      SLD[u]=j; if(j.slides) ff.slides=j.slides; if(j.why) toast(j.why); const v=presentUrl(j); if(w) w.location.href=v; else window.open(v,'_blank'); })
+    .catch(e=>{ if(w) w.close(); toast((e.message||'열지 못했어요')+' · 원본으로 열어요'); window.open(u,'_blank','noopener'); });
+}
 // 원본 열기: 내려받지 않고 구글 드라이브 미리보기(새 탭)로
 const DID={};
 function openOriginal(u,name,pid){
@@ -2585,6 +2720,15 @@ function fileDownload(u,name){
 }
 // 자료 한 개(PPT·PDF 장 사진)를 바로 전체 화면으로
 function startPages(title,pages,i){ startLesson(null,{b:{id:'_v',title,author:'',files:[],tags:[]},slides:pages.map((p,k)=>({t:'img',src:typeof p==='string'&&(p.startsWith('data:')||p.startsWith('http'))?p:`https://lh3.googleusercontent.com/d/${p}=w2400`,cap:`${title} · ${k+1}쪽`})),i:i||0}); }
+function presentable(f){ return f&&f.url&&embedOf(f).type==='present'; }
+function classOpen(bid){
+  const b=bookById(bid); if(!b) return; const fs=(b.files||[]).filter(presentable);
+  if(fs.length===1) return presentFile(fs[0].url,fs[0].name,bid);
+  if(!fs.length) return startLesson(bid);
+  openModal(`<div class="mbody cvpick"><h2>${esc(b.title)}</h2><p class="sub">어떤 자료로 할까요?</p>
+    ${fs.map(f=>`<button class="btn presentb" onclick="presentFile(${jsq(f.url)},${jsq(f.name||'자료')},'${bid}')">${/\.pdf/i.test(f.name||f.url)?'📄':'▶'} ${esc(plain(f.name||'자료').replace(/\.[^.]+$/,''))}</button>`).join('')}
+    <button class="btn ghost" onclick="startLesson('${bid}')">표지·장면으로 수업 화면 열기</button></div>`);
+}
 function startLesson(bid,custom){
   const b=custom?custom.b:bookById(bid); if(!b) return;
   const keepModal=!!custom; if(!keepModal) closeModal(); document.querySelector('.lv')?.remove();
@@ -2600,7 +2744,7 @@ function startLesson(bid,custom){
   document.body.appendChild(el); el.focus(); navPush();
   lvBind(el.querySelector('#lvStage')); lvShow(); lvFull(true);
   // PPT·PDF는 책방 안에서 장마다 펼쳐 넣어요
-  (b.files||[]).filter(f=>f.url&&embedOf(f).type==='auto'&&!(S.auto[f.url])).forEach(async f=>{
+  (b.files||[]).filter(f=>f.url&&['auto','vault'].includes(embedOf(f).type)&&!(S.auto[f.url])).forEach(async f=>{
     if(_autoBusy[f.url]) return; _autoBusy[f.url]=1;
     const relay=()=>{ if(LV.b===b&&document.querySelector('.lv')){ const cur=LV.slides[LV.i]; LV.slides=lessonSlides(b); const k=LV.slides.findIndex(x=>x===cur||(x.cap&&cur&&x.cap===cur.cap)); if(k>=0&&k!==LV.i){ LV.i=k; } else if(k<0){ LV.i=Math.min(LV.i,LV.slides.length-1); lvShow(); } if(LV.thumbs) lvThumbs(); } };
     let lastR=0, firstShown=false; await autoFetch(f,b.id,t=>{ const n=document.querySelector('.lv-loading'); if(n) n.textContent=t; },(c,n)=>{ const now=Date.now(); if(!firstShown||now-lastR>1500){ firstShown=true; lastR=now; relay(); } }); delete _autoBusy[f.url];
@@ -2616,7 +2760,8 @@ function lvShow(){
   if(sl.t==='cover') mv.innerHTML=`<div class="lv-cover">${coverHTML(b,Math.min(360,innerHeight*.5))}<div class="lv-ct"><div class="callno">${callNo(b)}</div><h1>${esc(b.title)}</h1><p>${esc([b.illustrator?(b.author&&'글 '+b.author):b.author,b.illustrator&&'그림 '+b.illustrator,b.translator&&'옮김 '+b.translator,b.publisher].filter(Boolean).join(' · '))}</p>${b.note?`<blockquote class="md">${md(b.note)}</blockquote>`:''}</div></div>`;
   else if(sl.t==='img') mv.innerHTML=`<img src="${esc(sl.src)}" referrerpolicy="no-referrer" draggable="false" alt="">`;
   else if(sl.t==='mock') mv.innerHTML=`<div class="lv-mock"><h2>${esc(sl.s[0])}</h2><p>${esc(sl.s[1]||'')}</p></div>`;
-  else if(embedOf(sl.f).type==='auto') mv.innerHTML=`<div class="lv-mock"><div class="spin" style="margin:0 auto 12px"></div><p class="lv-loading">자료를 펼치는 중이에요…</p></div>`;
+  else if(embedOf(sl.f).type==='present') mv.innerHTML=`<div class="lv-mock"><h2>${esc(plain(sl.f.name||'자료'))}</h2><p><button class="btn presentb" onclick="presentFile(${jsq(sl.f.url)},${jsq(sl.f.name||'자료')},'${b.id}')">▶ 구글 슬라이드로 발표하기</button></p></div>`;
+  else if(['auto','vault'].includes(embedOf(sl.f).type)) mv.innerHTML=`<div class="lv-mock"><div class="spin" style="margin:0 auto 12px"></div><p class="lv-loading">자료를 펼치는 중이에요…</p></div>`;
   else { const e=embedOf(sl.f); mv.innerHTML=e.type==='frame'?`<iframe src="${esc(e.src)}" allowfullscreen></iframe><div class="lv-note">이 자료는 원본 화면이라 손가락 확대는 자료 안에서 해 주세요</div>`:`<div class="lv-mock"><h2>${esc(sl.f.name)}</h2><p><a href="${esc(sl.f.url)}" target="_blank" rel="noopener" style="color:#f3d9a0">새 창에서 열기</a></p></div>`; }
   document.getElementById('lvCap').textContent=sl.cap||'표지';
   document.getElementById('lvNo').textContent=`${LV.i+1} / ${LV.slides.length}`;
@@ -2680,7 +2825,7 @@ function classPage(q){
   const cc=CCOL(); box.className='cv-grid'+(cc==='auto'?'':' c'+cc);
   const cw=cc==='auto'?180:Math.max(150,Math.min(cc==='3'?380:cc==='4'?290:230, Math.floor((box.clientWidth||innerWidth-80)/+cc)-60));
   box.innerHTML=list.map(b=>{ const nf=(b.files||[]).length, ns=D().marks.filter(m=>m.bookId===b.id&&m.kind==='장면'&&m.photo).length;
-    return `<button class="cv-bk" onclick="startLesson('${b.id}')"><span class="bk3d">${coverHTML(b,cw)}</span><b>${esc(b.title)}</b><small>${esc(String(b.author||'').split(/\s*[·,]\s*/)[0])}</small>${nf||ns?`<em>${nf?`📎 자료 ${nf}`:''}${nf&&ns?' · ':''}${ns?`🖼 장면 ${ns}`:''}</em>`:''}</button>`; }).join('')||'<div class="empty">찾는 책이 없어요</div>';
+    return `<button class="cv-bk" onclick="classOpen('${b.id}')"><span class="bk3d">${coverHTML(b,cw)}</span><b>${esc(b.title)}</b><small>${esc(String(b.author||'').split(/\s*[·,]\s*/)[0])}</small>${nf||ns?`<em>${nf?`📎 자료 ${nf}`:''}${nf&&ns?' · ':''}${ns?`🖼 장면 ${ns}`:''}</em>`:''}</button>`; }).join('')||'<div class="empty">찾는 책이 없어요</div>';
 }
 function openClass(){ location.hash='#/class'; return;
   openModal(`<h2 class="mtitle"><i class="im im-candle"></i>수업하기</h2>
