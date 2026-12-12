@@ -1766,7 +1766,7 @@ function renderForm(tab,p){
   let body='';
   if(tab==='book') body=`
     <form class="form" onsubmit="event.preventDefault();submitBook(this)">
-      <label>어떤 그림책인가요? <small>${d.canSearch||DEMO?'교보문고에서 찾으면 글·그림·옮긴이·출판사·표지가 한 번에 채워져요':'검색 열쇠가 없어서 직접 적어 주세요'}</small></label>
+      <label>어떤 그림책인가요? <small>${d.canSearch||DEMO?'알라딘에서 찾으면 글·그림·옮긴이·출판사·표지가 한 번에 채워져요':'검색 열쇠가 없어서 직접 적어 주세요'}</small></label>
       <div class="withbtn"><input type="search" name="q" data-enter="find" placeholder="제목이나 작가 이름으로 찾기" autocomplete="off"><button type="button" class="btn dark" onclick="bookFind(this.form)">찾기</button></div>
       <div id="sres2"></div><div class="picked hidden" id="picked"></div>
       <div class="folds">
@@ -2949,7 +2949,7 @@ function openTipForm(){
       <div class="actions"><button type="button" class="btn" onclick="closeModal()">취소</button><button class="btn dark">넣기</button></div></form>`, true));
 }
 
-/* ---------- 그림책 찾기 (교보문고) ---------- */
+/* ---------- 그림책 찾기 (알라딘) ---------- */
 async function bookSearchApi(q){
   if(DEMO){ const k=q.toLowerCase(); return D().books.filter(b=>(b.title+b.author+b.illustrator).toLowerCase().includes(k)).slice(0,12)
     .map(b=>({title:b.title,author:b.author,illustrator:b.illustrator,translator:b.translator,publisher:b.publisher,cover:b.cover,link:b.link,source:'미리보기'})); }
@@ -2972,7 +2972,7 @@ function bookPick(i){
   $('#sres2').innerHTML='';
   $('#picked').classList.remove('hidden');
   $('#picked').innerHTML=`<span class="sc">${it.cover?`<img src="${esc(it.cover)}" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span><div><b>${esc(it.title)}</b><div>${esc([it.author&&('글 '+it.author),it.illustrator&&('그림 '+it.illustrator),it.translator&&('옮김 '+it.translator)].filter(Boolean).join(' · '))}</div><small>${esc(it.publisher||'')} · ${esc(it.source||'')}</small>
-    ${(it.tags||[]).length?`<div class="ktags">교보 태그 <small>(눌러서 더하기)</small> ${it.tags.filter(t=>!/^(유아그림책|그림책|미디어추천도서|클래식|베스트셀러)$/.test(t)).slice(0,8).map(t=>`<span class="chip" onclick="addTag(${jsq(t)})">+${esc(t)}</span>`).join('')}</div>`:''}
+    ${(it.tags||[]).length?`<div class="ktags">태그 <small>(눌러서 더하기)</small> ${it.tags.filter(t=>!/^(유아그림책|그림책|미디어추천도서|클래식|베스트셀러)$/.test(t)).slice(0,8).map(t=>`<span class="chip" onclick="addTag(${jsq(t)})">+${esc(t)}</span>`).join('')}</div>`:''}
     ${dup?`<div class="dup">이미 서가에 있는 책이에요 · <a onclick="openBook('${dup.id}')">열어 보기</a></div>`:''}</div><button type="button" class="btn small" onclick="this.parentNode.classList.add('hidden');$('#sres2').innerHTML=''">다시 찾기</button>`;
 }
 
@@ -3004,7 +3004,7 @@ async function installApp(){
     <p class="muted" style="font-size:12.5px;margin:12px 0 0">전자칠판에 크롬이 없으면 기본 브라우저의 ‘바로가기 추가’나 ‘북마크’를 쓰면 돼요. 수업할 땐 위의 <b>▶ 수업하기</b>를 눌러 전체 화면으로 쓰세요.</p>`, true);
 }
 
-/* ---------- 표지 찾기 (교보문고) ---------- */
+/* ---------- 표지 찾기 (알라딘) ---------- */
 function kyoboFor(bid){ coverFind(bid); }
 function coverFind(bid){
   needKey(()=>{
@@ -3017,7 +3017,7 @@ function coverFind(bid){
   });
 }
 async function coverRun(q,bid){
-  const box=$('#kyres2'); box.innerHTML='<div class="muted" style="margin-top:10px">교보문고에서 찾는 중…</div>';
+  const box=$('#kyres2'); box.innerHTML='<div class="muted" style="margin-top:10px">알라딘에서 찾는 중…</div>';
   try{ const items=(await bookSearchApi(q)).filter(x=>x.cover); S._cv=items;
     box.innerHTML=items.length?`<div class="sgrid">${items.map((it,i)=>`<button type="button" class="sitem" onclick="coverPick(${i},'${bid}')"><span class="sc"><img src="${esc(it.cover)}" referrerpolicy="no-referrer" alt=""></span><b>${esc(it.title)}</b><small>${esc(it.publisher||'')}</small></button>`).join('')}</div>`:'<div class="muted" style="margin-top:10px">찾지 못했어요. 검색어를 바꿔 보세요.</div>';
   }catch(e){ box.innerHTML=`<div class="muted" style="margin-top:10px">${esc(e.message)}</div>`; }
