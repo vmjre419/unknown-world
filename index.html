@@ -1244,7 +1244,7 @@ function viewHome(){
       ${todayBoard()}
     </div>
     <div class="news"><i class="im im-mug mug"></i>
-      <h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">책방에 쌓인 것들 <button class="btn small" onclick="busy(true,'새 기록을 가져오는 중…');load(true).then(()=>{busy(false);toast('최신 기록으로 바꿨어요')})">↻ 새로 불러오기</button></h3>
+      <h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">책방에 쌓인 것들 <button class="btn small" onclick="busy(true,'새 기록을 가져오는 중…');load(true).then(()=>{busy(false);toast('최신 기록으로 바꿨어요')})">↻ 새로 불러오기</button> <button class="btn small" title="PPT·PDF를 한꺼번에 넣으면 제목이 맞는 그림책의 노션 파일 칸에 들어가요. 없는 책은 알라딘에서 찾아 새로 등록해요" onclick="dropIn()">📥 파일 한꺼번에 넣기</button></h3>
       <div class="stat">
         <div><i class="im im-seal_gold"></i><b>${d.books.length}</b>권의 그림책</div>
         <div><i class="im im-seal_green"></i><b>${d.meetings.length}</b>번의 발제</div>
@@ -1522,7 +1522,7 @@ function fileViewer(files,key){
       ${p>0?`<button style="left:12px" onclick="S.fv['${k}']=${p-1};refreshViewer('${key}')">‹</button>`:''}
       ${p<f.slides.length-1?`<button style="right:12px" onclick="S.fv['${k}']=${p+1};refreshViewer('${key}')">›</button>`:''}
       <span class="pg">${p+1} / ${f.slides.length}</span></div>`; }
-  else if(e.type==='download'){ stage=`<div class="nolink presentp">${coverOfKey(key)}<button class="btn presentb" onclick="fileDownload(${jsq(f.url)},${jsq(f.name||'자료')})">⬇ 자료 받기</button><small>${esc(f.name||'자료')} · 받은 파일을 ${e.pdf?'PDF 뷰어':'한쇼'}로 열어 주세요</small></div>`; }
+  else if(e.type==='download'){ stage=`<div class="nolink presentp">${coverOfKey(key)}<button class="btn presentb" onclick="fileDownload(${jsq(f.url)},${jsq(f.name||'자료')},'${key.slice(2)}')">⬇ 자료 받기</button><small>${esc(f.name||'자료')} · 받은 파일을 ${e.pdf?'PDF 뷰어':'한쇼'}로 열어 주세요</small></div>`; }
   else if(e.type==='vault'){ stage=`<div class="nolink loadingf"><span class="spin"></span><span class="amsg">🔒 금고에서 꺼내는 중이에요…</span></div>`; setTimeout(()=>autoLoad(key,f),0); }
   else if(e.type==='present'){ const pid=key.slice(2); stage=`<div class="nolink presentp">${coverOfKey(key)}<button class="btn presentb" onclick="presentFile(${jsq(f.url)},${jsq(f.name||'자료')},'${pid}')">${e.pdf?'📄 크게 보기':'▶ 구글 슬라이드로 발표하기'}</button><small>${e.pdf?'드라이브 보기로 새 탭에서 열려요':'새 탭에서 바로 발표 화면(전체화면)으로 열려요'}</small><a class="insite" onclick="S.inSite=S.inSite||{};S.inSite[${jsq(f.url)}]=1;refreshViewer('${key}')">책방 안에서 펼쳐 보기 (오래 걸려요)</a></div>`; }
   else if(e.type==='auto'){ stage=`<div class="nolink loadingf"><span class="spin"></span>자료를 책방 안에 펼치는 중이에요…<small>처음 한 번만 조금 걸려요.</small></div>`; setTimeout(()=>autoLoad(key,f),0); }
@@ -1537,7 +1537,7 @@ function fileViewer(files,key){
   return `<div class="fview" id="fv_${esc(key)}">
     ${files.length>1?`<div class="tabs2">${files.map((x,j)=>`<button class="${j===i?'on':''}" onclick="S.fv['${key}']=${j};refreshViewer('${key}')">${j+1}. ${esc(x.name||'자료')}</button>`).join('')}</div>`:''}
     <div class="stage">${stage}</div>
-    <div class="bar3"><span><a class="dl" onclick="fileDownload(${jsq(f.url||'')},${jsq(f.name||'자료')})" title="눌러서 내려받기">⬇ ${esc(f.name||'자료')}</a></span><span>${e.type==='pages'?(PV[key]=e.pages,`<a style="cursor:pointer;font-weight:600" onclick="startPages(${jsq(plain(f.name||'자료'))},PV['${key}'],S.fv['${key}_s']||0)">전체 화면 ⤢</a> · `):''}${e.type==='frame'?`<a style="cursor:pointer" onclick="bigView(${jsq(e.src)},${jsq(f.name||'자료')})">크게 보기 ⤢</a> · `:''}${f.url?`<a style="cursor:pointer" onclick="openOriginal(${jsq(f.url)},${jsq(f.name||'자료')},'${key.slice(2)}')">원본 열기</a>`:''}</span></div>
+    <div class="bar3"><span><a class="dl" onclick="fileDownload(${jsq(f.url||'')},${jsq(f.name||'자료')},'${key.slice(2)}')" title="눌러서 내려받기">⬇ ${esc(f.name||'자료')}</a></span><span>${e.type==='pages'?(PV[key]=e.pages,`<a style="cursor:pointer;font-weight:600" onclick="startPages(${jsq(plain(f.name||'자료'))},PV['${key}'],S.fv['${key}_s']||0)">전체 화면 ⤢</a> · `):''}${e.type==='frame'?`<a style="cursor:pointer" onclick="bigView(${jsq(e.src)},${jsq(f.name||'자료')})">크게 보기 ⤢</a> · `:''}${f.url?`<a style="cursor:pointer" onclick="openOriginal(${jsq(f.url)},${jsq(f.name||'자료')},'${key.slice(2)}')">원본 열기</a>`:''}</span></div>
   </div>`;
 }
 const _fvFiles={};
@@ -2732,22 +2732,33 @@ let _drop=[];
 function dropIn(){
   if(DEMO) return toast('미리보기 모드에서는 넣을 수 없어요');
   _drop=[];
-  openModal(`<div class="mbody"><h2>📥 파일 넣기</h2><p class="sub">PPT·PDF를 한꺼번에 끌어다 놓으세요. 파일 이름으로 맞는 그림책을 찾아서 <b>노션 파일 칸</b>에 넣고, <b>금고</b>에도 바로 넣어요.<br>노션에 있던 파일은 그대로예요.</p>
+  openModal(`<div class="mbody"><h2>📥 파일 넣기</h2><p class="sub">수업 자료(PPT·PDF)를 한꺼번에 끌어다 놓으세요. 파일 이름으로 맞는 그림책을 찾아 <b>노션의 그 책 파일 칸</b>에 넣어요.<br>책장에 없는 책은 알라딘에서 찾아 <b>새 책으로 등록</b>까지 해요. 노션에 있던 파일은 그대로예요.</p>
     <label class="dropz" id="dropz" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="event.preventDefault();this.classList.remove('on');dropAdd(event.dataTransfer.files)">
-      <input type="file" multiple accept=".pptx,.ppt,.pdf" hidden onchange="dropAdd(this.files)">여기로 끌어다 놓거나 <u>눌러서 고르기</u></label>
+      <input type="file" multiple accept=".pptx,.ppt,.pdf,.hwp,.hwpx,.doc,.docx" hidden onchange="dropAdd(this.files)">여기로 끌어다 놓거나 <u>눌러서 고르기</u></label>
     <div id="droplist"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" id="dropgo" onclick="dropRun()" disabled>넣기</button></div>
     <p id="dropnow" class="sub"></p><ol id="droplog" class="vmlog"></ol></div>`);
 }
+function cleanQ(n){ return String(n||'').replace(/\.[^.]+$/,'').replace(/^\s*\d{2,4}\s*/,'').replace(/^\d+차시[_\s-]*/,'').replace(/[_]+/g,' ').replace(/\s+/g,' ').trim(); }
+async function suggestNew(d){ // 책장에 없는 책 → 알라딘에서 찾아서 '새 책으로 등록' 제안
+  if(DEMO||!API_URL) return;
+  const qs=[cleanQ(d.file.name)]; const tail=cleanQ(d.file.name).split(/[)\]]/).pop().trim(); if(tail&&tail!==qs[0]) qs.push(tail);
+  for(const q of qs){ try{ const j=await (await fetch(API_URL+'?action=search&q='+encodeURIComponent(q))).json(); const it=(j.items||[])[0]; if(it){ d.cands=(j.items||[]).slice(0,5); if(!d.target) d.target={kind:'new',item:it,title:it.title}; dropDraw(); return; } }catch(e){} }
+  d.searched=true; dropDraw();
+}
 function dropAdd(files){
-  [...files].forEach(f=>{ if(!/\.(pptx?|pdf)$/i.test(f.name)) return toast(f.name+' — PPT·PDF만 넣을 수 있어요'); if(_drop.some(x=>x.file.name===f.name)) return; _drop.push({file:f,target:matchTarget(f.name)}); });
+  [...files].forEach(f=>{ if(!/\.(pptx?|pdf|hwp|hwpx|docx?)$/i.test(f.name)) return toast(f.name+' — PPT·PDF·한글·워드만 넣을 수 있어요'); if(_drop.some(x=>x.file.name===f.name)) return; const d={file:f,target:matchTarget(f.name)}; _drop.push(d); if(!d.target) suggestNew(d); });
   dropDraw();
 }
 function dropDraw(){
-  const opts=[['','— 어디에 넣을까요? —']].concat((D().books||[]).map(b=>['book|'+b.id,'📗 '+b.title]),(D().meetings||[]).map(m=>['meeting|'+m.id,'🧾 '+(m.title||m.date||'모임')]));
-  document.getElementById('droplist').innerHTML=_drop.length?`<table class="droptb">${_drop.map((d,i)=>`<tr><td>${/\.pdf$/i.test(d.file.name)?'📄':'📊'} ${esc(d.file.name)}<small>${(d.file.size/1048576).toFixed(1)}MB</small></td><td>→</td><td><select onchange="const v=this.value.split('|');_drop[${i}].target=v[1]?{kind:v[0],id:v[1],title:this.selectedOptions[0].text.slice(2)}:null;dropDraw()">${opts.map(([v,t])=>`<option value="${v}" ${d.target&&v===d.target.kind+'|'+d.target.id?'selected':''}>${esc(t)}</option>`).join('')}</select>${d.target?'':' <b style="color:#c8553d">못 찾음</b>'}</td><td><button class="btn ghost small" onclick="_drop.splice(${i},1);dropDraw()">빼기</button></td></tr>`).join('')}</table>`:'';
+  const opts0=[['','— 어디에 넣을까요? —']].concat((D().books||[]).map(b=>['book|'+b.id,'📗 '+b.title]),(D().meetings||[]).map(m=>['meeting|'+m.id,'🧾 '+(m.title||m.date||'모임')]));
+  const box=document.getElementById('droplist'); if(!box) return;
+  box.innerHTML=_drop.length?`<table class="droptb">${_drop.map((d,i)=>{ const nw=(d.cands||[]).map((it,k)=>['new|'+k,'＋ 새 책: '+it.title+(it.author?' · '+it.author:'')]); const opts=[opts0[0]].concat(nw,opts0.slice(1));
+    const cur=d.target?(d.target.kind==='new'?'new|'+Math.max(0,(d.cands||[]).indexOf(d.target.item)):d.target.kind+'|'+d.target.id):'';
+    return `<tr><td>${/\.pdf$/i.test(d.file.name)?'📄':'📊'} ${esc(d.file.name)}<small>${(d.file.size/1048576).toFixed(1)}MB</small></td><td>→</td><td><select onchange="dropPick(${i},this)">${opts.map(([v,t])=>`<option value="${v}" ${v===cur?'selected':''}>${esc(t)}</option>`).join('')}</select>${d.target?(d.target.kind==='new'?' <b style="color:#5a8a4a">새로 등록</b>':''):(d.cands||d.searched?' <b style="color:#c8553d">못 찾음</b>':' <small>알라딘에서 찾는 중…</small>')}</td><td><button class="btn ghost small" onclick="_drop.splice(${i},1);dropDraw()">빼기</button></td></tr>`; }).join('')}</table>`:'';
   const go=document.getElementById('dropgo'); if(go){ go.disabled=!_drop.length||_drop.some(d=>!d.target); go.textContent=_drop.length?`${_drop.length}개 넣기`:'넣기'; }
 }
+function dropPick(i,sel){ const d=_drop[i], v=sel.value.split('|'); d.target=!v[1]?null:v[0]==='new'?{kind:'new',item:d.cands[+v[1]],title:d.cands[+v[1]].title}:{kind:v[0],id:v[1],title:sel.selectedOptions[0].text.slice(2)}; dropDraw(); }
 async function vaultStore(pid,name,bytes,vt,key,now){
   now('잠그는 중…'); const enc=await vEncrypt(bytes,key);
   const id=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>x.toString(16).padStart(2,'0')).join(''), n=Math.ceil(enc.length/VPART);
@@ -2760,34 +2771,33 @@ function packImgs(shots){
   pack.set([73,77,71,49]); dv.setUint32(4,jp.length,true); let o=8+4*jp.length; jp.forEach((x,i)=>{ dv.setUint32(8+4*i,x.length,true); pack.set(x,o); o+=x.length; }); return pack;
 }
 async function dropRun(){
-  let key; try{ key=await vaultKey(); }catch(e){ return toast(e.message); }
   const go=document.getElementById('dropgo'); if(go) go.disabled=true;
   const log=t=>document.getElementById('droplog')?.insertAdjacentHTML('afterbegin',`<li>${esc(t)}</li>`);
-  let ok=0, fail=0;
+  let ok=0, fail=0; const made={};
   for(let i=0;i<_drop.length;i++){
     const d=_drop[i], f=d.file, label=`${i+1}/${_drop.length} · ${f.name}`, now=t=>{ const n=document.getElementById('dropnow'); if(n) n.textContent=label+' — '+t; };
     try{
-      const name=f.name.slice(0,90), isPdf=/\.pdf$/i.test(f.name);
+      const name=f.name.slice(0,90);
+      // 0) 책장에 없는 책이면 알라딘 정보로 노션에 새 책을 만들어요 (같은 책 파일이 여럿이면 한 번만)
+      if(d.target.kind==='new'){
+        const it=d.target.item, k=it.link||it.title;
+        if(!made[k]){ now('새 책을 노션에 등록하는 중…'); const r=await api('addBook',{title:it.title,author:it.author||'',illustrator:it.illustrator||'',translator:it.translator||'',publisher:it.publisher||'',coverUrl:it.cover||'',link:it.link||'',isbn:it.isbn||'',year:String(it.pubDate||'').slice(0,4)||undefined,tags:[],files:[]}); made[k]=r.id; log('📗 새 책 등록: '+it.title); }
+        d.target={kind:'book',id:made[k],title:it.title};
+      }
       // 1) 드라이브에 올리기 (큰 파일도 바로)
-      now('드라이브에 올리는 중…');
+      now('올리는 중…');
       const st=await api('vaultUploadStart',{name,mime:f.type||'',size:f.size,origin:location.origin});
       const up=await fetch(st.url,{method:'PUT',headers:{'Content-Type':st.mime},body:f});
       if(!up.ok) throw new Error('드라이브에 올리지 못했어요 ('+up.status+')');
       const driveId=(await up.json()).id;
-      // 2) 노션 파일 칸에 덧붙이기
+      // 2) 노션 파일 칸에 덧붙이기 (원래 파일은 그대로)
       now('노션에 넣는 중… (큰 파일은 1~2분)');
       const at=await api('vaultAttach',{pid:d.target.id,kind:d.target.kind,driveId,name});
-      if(at.skipped) log('ℹ️ '+f.name+' — '+at.skipped);
-      // 3) 금고에 넣기 (PDF는 그대로, PPT는 이 컴퓨터에서 그려서)
-      let bytes, vt='pdf';
-      if(isPdf) bytes=new Uint8Array(await f.arrayBuffer());
-      else { now('이 컴퓨터에서 슬라이드를 그려요…'); const shots=await pptxPages(await f.arrayBuffer(),(a,b)=>now(`슬라이드 그리는 중… ${a}/${b}`)); if(!shots.length) throw new Error('슬라이드를 그리지 못했어요 (노션에는 들어갔어요. 🔒 금고로 옮기기로 다시 해 볼 수 있어요)'); bytes=packImgs(shots); vt='img'; }
-      await vaultStore(d.target.id,name,bytes,vt,key,now);
-      ok++; log(`✅ ${f.name} → ${d.target.title}${at.how==='link'?' (노션에는 드라이브 링크로 넣었어요)':''}${at.lost?' ⚠️ 노션 파일 칸 확인 필요':''}`);
+      ok++; log(at.skipped?`ℹ️ ${f.name} — ${at.skipped}`:`✅ ${f.name} → ${d.target.title}${at.how==='link'?' (노션에는 드라이브 링크로)':''}${at.lost?' ⚠️ 노션 파일 칸 확인 필요':''}`);
     }catch(e){ fail++; log('⚠️ '+f.name+' — '+e.message); }
   }
-  const n=document.getElementById('dropnow'); if(n) n.textContent=`끝났어요 · 넣음 ${ok}개${fail?` · 못 넣음 ${fail}개`:''} · 사이트에는 잠시 뒤 ↻ 새로 불러오기 하면 보여요`;
-  _drop=[]; setTimeout(()=>load(true),1500);
+  const n=document.getElementById('dropnow'); if(n) n.textContent=`끝났어요 · 넣음 ${ok}개${fail?` · 못 넣음 ${fail}개`:''}`;
+  _drop=[]; dropDraw(); load(true);
 }
 // ▶ 발표하기: 구글 슬라이드 '발표 모드'를 새 탭으로 (없으면 그 자리에서 바꿔서). PDF는 드라이브 보기로
 const SLD={};
@@ -2819,13 +2829,19 @@ function openOriginal(u,name,pid){
     DID[u]=j.id; const v=`https://drive.google.com/file/d/${j.id}/view`; if(w) w.location.href=v; else window.open(v,'_blank');
   }).catch(e=>{ if(w) w.close(); toast((e.message||'원본을 열지 못했어요')+' · 그래서 노션 주소로 열어요'); window.open(u,'_blank','noopener'); });
 }
-function fileDownload(u,name){
-  const r=RAW[u]; let href;
-  if(r){ href=URL.createObjectURL(r.blob); name=r.name||name; }
-  else { const id=driveId(u); href=id&&/drive\.google/.test(u)?`https://drive.google.com/uc?export=download&id=${id}`:u; }
-  if(!href) return toast('내려받을 주소가 없어요');
-  const a=document.createElement('a'); a.href=href; a.download=name||'자료'; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove();
-  if(r) setTimeout(()=>URL.revokeObjectURL(href),60000);
+function toastHTML(h){ const t=document.createElement('div'); t.className='toast'; t.style.cssText='position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#3a2a1c;color:#fff;padding:14px 22px;border-radius:999px;z-index:10000;font-size:16px'; t.innerHTML=h; document.body.appendChild(t); setTimeout(()=>t.remove(),12000); }
+function fileDownload(u,name,pid){
+  const r=RAW[u];
+  const go=href=>{ const a=document.createElement('a'); a.href=href; a.download=name||'자료'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); };
+  if(r&&r.blob){ const href=URL.createObjectURL(r.blob); name=r.name||name; go(href); setTimeout(()=>URL.revokeObjectURL(href),60000); return; }
+  if(DEMO||!API_URL){ const id=driveId(u); return go(id&&/drive\.google/.test(u)?`https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`:u); }
+  // 책방에서 '지금 받아지는 주소'를 새로 받아요 (노션 주소는 1시간이 지나면 만료돼서)
+  toast('⬇ 자료를 받는 중이에요…');
+  fetch(API_URL+'?action=dl&url='+encodeURIComponent(u)+'&name='+encodeURIComponent(name||'')+'&pid='+encodeURIComponent(pid||''))
+    .then(x=>x.json()).then(j=>{ if(!j.ok||!j.url) throw new Error(j.error||'주소를 받지 못했어요');
+      if(!j.ext) return go(j.url); // 드라이브 내려받기 주소 → 이 화면 그대로 두고 받아져요
+      const w=window.open(j.url,'_blank','noopener'); if(!w) toastHTML(`<a href="${esc(j.url)}" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">⬇ 여기를 눌러 받기</a>`); })
+    .catch(e=>{ toast('받지 못했어요: '+e.message+' · 원본 주소로 열어요'); window.open(u,'_blank','noopener'); });
 }
 // 자료 한 개(PPT·PDF 장 사진)를 바로 전체 화면으로
 function startPages(title,pages,i){ startLesson(null,{b:{id:'_v',title,author:'',files:[],tags:[]},slides:pages.map((p,k)=>({t:'img',src:typeof p==='string'&&(/^(data|blob):/.test(p)||p.startsWith('http'))?p:`https://lh3.googleusercontent.com/d/${p}=w2400`,cap:`${title} · ${k+1}쪽`})),i:i||0}); }
@@ -2878,7 +2894,7 @@ function lvShow(){
   }
   else if(sl.t==='img') mv.innerHTML=`<img src="${esc(sl.src)}" referrerpolicy="no-referrer" draggable="false" alt="">`;
   else if(sl.t==='mock') mv.innerHTML=`<div class="lv-mock"><h2>${esc(sl.s[0])}</h2><p>${esc(sl.s[1]||'')}</p></div>`;
-  else if(embedOf(sl.f).type==='download') mv.innerHTML=`<div class="lv-mock"><h2>${esc(plain(sl.f.name||'자료'))}</h2><p><button class="btn presentb" onclick="fileDownload(${jsq(sl.f.url)},${jsq(sl.f.name||'자료')})">⬇ 자료 받기</button></p><p style="font-size:15px;opacity:.7">받은 파일을 한쇼·PDF 뷰어로 열어 주세요</p></div>`;
+  else if(embedOf(sl.f).type==='download') mv.innerHTML=`<div class="lv-mock"><h2>${esc(plain(sl.f.name||'자료'))}</h2><p><button class="btn presentb" onclick="fileDownload(${jsq(sl.f.url)},${jsq(sl.f.name||'자료')},'${b.id}')">⬇ 자료 받기</button></p><p style="font-size:15px;opacity:.7">받은 파일을 한쇼·PDF 뷰어로 열어 주세요</p></div>`;
   else if(embedOf(sl.f).type==='present') mv.innerHTML=`<div class="lv-mock"><h2>${esc(plain(sl.f.name||'자료'))}</h2><p><button class="btn presentb" onclick="presentFile(${jsq(sl.f.url)},${jsq(sl.f.name||'자료')},'${b.id}')">▶ 구글 슬라이드로 발표하기</button></p></div>`;
   else if(['auto','vault'].includes(embedOf(sl.f).type)) mv.innerHTML=`<div class="lv-mock"><div class="spin" style="margin:0 auto 12px"></div><p class="lv-loading">자료를 펼치는 중이에요…</p></div>`;
   else { const e=embedOf(sl.f); mv.innerHTML=e.type==='frame'?`<iframe src="${esc(e.src)}" allowfullscreen></iframe><div class="lv-note">이 자료는 원본 화면이라 손가락 확대는 자료 안에서 해 주세요</div>`:`<div class="lv-mock"><h2>${esc(sl.f.name)}</h2><p><a href="${esc(sl.f.url)}" target="_blank" rel="noopener" style="color:#f3d9a0">새 창에서 열기</a></p></div>`; }
@@ -2926,7 +2942,7 @@ function viewClass(){
   return `<div class="cview">
     <div class="cv-top"><a class="cv-back" href="#/">← 책방으로</a><h2><i class="im im-candle"></i>수업 뷰어</h2><small>책을 누르면 표지 → 자료 → 장면 순서로 전체 화면에 펼쳐져요. 두 손가락으로 확대, 옆으로 밀면 다음 장.</small></div>
     <div class="cv-row"><input type="search" id="cq2" class="cv-q" placeholder="그림책 제목 · 작가 · 태그로 찾기" value="${esc(S.cq||'')}" oninput="S.cq=this.value;classPage(this.value)">
-      <select class="cv-sort" onchange="S.csort=this.value;classPage(S.cq||'')">${[['files','자료 많은 순'],['title','제목 가나다순'],['author','작가 가나다순'],['new','최근 들어온 순'],['used','수업에 많이 쓴 순']].map(([v,t])=>`<option value="${v}" ${(S.csort||'files')===v?'selected':''}>${t}</option>`).join('')}</select><select class="cv-sort" title="한 줄에 몇 권" onchange="S.ccol=this.value;try{localStorage.setItem('mj_ccol',this.value)}catch(e){};classPage(S.cq||'')">${[['3','한 줄에 3권'],['4','한 줄에 4권'],['5','한 줄에 5권'],['auto','화면에 맞게']].map(([v,t])=>`<option value="${v}" ${CCOL()===v?'selected':''}>${t}</option>`).join('')}</select><span id="cvcount" class="cv-count"></span></div>
+      <select class="cv-sort" onchange="S.csort=this.value;classPage(S.cq||'')">${[['files','자료 많은 순'],['title','제목 가나다순'],['author','작가 가나다순'],['new','최근 들어온 순'],['used','수업에 많이 쓴 순']].map(([v,t])=>`<option value="${v}" ${(S.csort||'files')===v?'selected':''}>${t}</option>`).join('')}</select><select class="cv-sort" title="한 줄에 몇 권" onchange="S.ccol=this.value;try{localStorage.setItem('mj_ccol',this.value)}catch(e){};classPage(S.cq||'')">${[['3','한 줄에 3권'],['4','한 줄에 4권'],['5','한 줄에 5권'],['auto','화면에 맞게']].map(([v,t])=>`<option value="${v}" ${CCOL()===v?'selected':''}>${t}</option>`).join('')}</select><button class="btn small" style="margin-left:6px" onclick="dropIn()">📥 자료 넣기</button><span id="cvcount" class="cv-count"></span></div>
     <div class="cv-tags"><span class="chip ${!S.ctag?'on':''}" onclick="S.ctag='';classPage(S.cq||'');render()">전체</span><span class="chip ${S.ctag==='@files'?'on':''}" onclick="S.ctag='@files';render()">📎 자료 있는 책</span>${tags.map(t=>`<span class="chip ${S.ctag===t?'on':''}" onclick="S.ctag=${jsq(t)};render()">#${esc(t)}</span>`).join('')}</div>
     <div class="cv-grid ${CCOL()==='auto'?'':'c'+CCOL()}" id="cvres"></div></div>`;
 }
