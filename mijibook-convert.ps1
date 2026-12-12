@@ -8,8 +8,8 @@
 # ============================================================
 
 # ▼ 처음 한 번만 채워 주세요
-$API  = ''   # 앱스 스크립트 웹 앱 주소 (…/exec 로 끝나요) — index.html의 API_URL과 같은 주소
-$SITE = ''   # 사이트 주소 (예: https://vmjre419.github.io/)
+$API  = 'https://script.google.com/macros/s/AKfycbwFtjrycBPRI-f5bJ5RBD8E5VtTX0eT7AhSCPR4tGsGr75maxiii8Lys-PLqOvQGhc/exec'   # 앱스 스크립트 웹 앱 주소 (…/exec 로 끝나요) — index.html의 API_URL과 같은 주소
+$SITE = 'https://vmjre419.github.io/unknown-world'   # 사이트 주소 (예: https://vmjre419.github.io/)
 # ▲
 
 $ErrorActionPreference = 'Stop'
