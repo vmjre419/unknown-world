@@ -2751,7 +2751,8 @@ function dropAdd(files){
   dropDraw();
 }
 function dropDraw(){
-  const opts0=[['','— 어디에 넣을까요? —']].concat((D().books||[]).map(b=>['book|'+b.id,'📗 '+b.title]),(D().meetings||[]).map(m=>['meeting|'+m.id,'🧾 '+(m.title||m.date||'모임')]));
+  const ko=(x,y)=>String(x).localeCompare(String(y),'ko');
+  const opts0=[['','— 어디에 넣을까요? —']].concat((D().books||[]).slice().sort((a,b)=>ko(a.title,b.title)).map(b=>['book|'+b.id,'📗 '+b.title]),(D().meetings||[]).slice().sort((a,b)=>ko(a.title||a.date||'',b.title||b.date||'')).map(m=>['meeting|'+m.id,'🧾 '+(m.title||m.date||'모임')]));
   const box=document.getElementById('droplist'); if(!box) return;
   box.innerHTML=_drop.length?`<table class="droptb">${_drop.map((d,i)=>{ const nw=(d.cands||[]).map((it,k)=>['new|'+k,'＋ 새 책: '+it.title+(it.author?' · '+it.author:'')]); const opts=[opts0[0]].concat(nw,opts0.slice(1));
     const cur=d.target?(d.target.kind==='new'?'new|'+Math.max(0,(d.cands||[]).indexOf(d.target.item)):d.target.kind+'|'+d.target.id):'';
